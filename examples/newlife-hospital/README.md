@@ -31,6 +31,7 @@
 | **1** | Data Modeling | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day1-solution.html) | data-vault, dimensional-modeling, fact-dimensions, clinical-schemas |
 | **2** | Data Management | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day2-solution.html) | master-data, governance, data-quality, metadata-catalog, compliance, security-architecture |
 | **3** | Cloud Data & Technology | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day3-solution.html) | cloud-platform, lakehouse-architecture, fhir-api, multi-region, zero-trust, clinical-ai |
+| **4** | Data Intelligence, Analytics & AI | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day4-solution.html) | big-data, clinical-nlp, medical-imaging-ai, mlops, real-time-analytics, responsible-ai, vendor-selection |
 
 ## Skills Demonstrated
 

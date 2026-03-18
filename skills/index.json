@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-03-18T00:00:00.000Z",
-  "total_skills": 3,
-  "total_commands": 15,
+  "total_skills": 4,
+  "total_commands": 20,
   "skills": [
     {
       "name": "day1-modeling",
@@ -64,6 +64,30 @@
       "status": "active",
       "path": "skills/day3-cloud-data",
       "skill_md": "skills/day3-cloud-data/SKILL.md"
+    },
+    {
+      "name": "day4-analytics",
+      "version": "1.0.0",
+      "description": "Expert data intelligence architect — designs big data processing, clinical NLP, medical imaging AI, MLOps pipelines, real-time streaming analytics, and responsible AI frameworks for healthcare",
+      "author": "wjlgatech",
+      "day": 4,
+      "tags": ["analytics", "big-data", "spark", "databricks", "mlops", "clinical-ai", "nlp", "fhir", "real-time", "streaming", "responsible-ai", "power-bi", "healthcare", "unstructured-data", "imaging-ai", "lambda-architecture", "feature-store", "mlflow"],
+      "commands": ["analyze-big-data", "design-nlp-pipeline", "build-mlops-pipeline", "design-realtime-intelligence", "responsible-ai-review"],
+      "references": [
+        "references/big-data-patterns.md",
+        "references/clinical-nlp-guide.md",
+        "references/mlops-framework.md",
+        "references/realtime-analytics.md",
+        "references/responsible-ai-healthcare.md"
+      ],
+      "knowledge_base": [
+        "knowledge-base/healthcare-standards.md",
+        "knowledge-base/regulatory-compliance.md",
+        "knowledge-base/analytics-patterns.md"
+      ],
+      "status": "active",
+      "path": "skills/day4-analytics",
+      "skill_md": "skills/day4-analytics/SKILL.md"
     }
   ]
 }

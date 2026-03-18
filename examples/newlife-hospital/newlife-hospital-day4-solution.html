@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewLife Hospital – Day 4: Data Intelligence, Analytics & AI</title>
+<style>
+  :root {
+    --purple: #6B2D8B; --purple-light: #9B59B6; --purple-dark: #4A1A6B;
+    --azure: #0078D4; --teal: #00897B; --gold: #F39C12;
+    --green: #27AE60; --red: #E74C3C; --orange: #E67E22;
+    --indigo: #3F51B5; --cyan: #00BCD4; --lime: #8BC34A;
+    --dark: #2C3E50; --border: #E0E0E0;
+    --success: #D5F5E3; --warning: #FEF9E7; --danger: #FDEDEC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F5F5F5; color: var(--dark); line-height: 1.6; }
+
+  .header {
+    background: linear-gradient(135deg, #1a0533 0%, #3F51B5 60%, #00BCD4 100%);
+    color: white; padding: 28px 40px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { font-size: 1.7rem; font-weight: 700; }
+  .header .badge { background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.5); border-radius: 20px; padding: 6px 18px; font-size: 0.85rem; font-weight: 600; }
+  .header .subtitle { font-size: 0.95rem; opacity: 0.85; margin-top: 4px; }
+
+  .tabs { display: flex; flex-wrap: wrap; background: white; border-bottom: 3px solid var(--indigo); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .tab { padding: 12px 15px; cursor: pointer; font-size: 0.77rem; font-weight: 600; color: #666; border-bottom: 3px solid transparent; margin-bottom: -3px; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--indigo); background: #F0F2FF; }
+  .tab.active { color: var(--indigo); border-bottom-color: var(--indigo); background: #F0F2FF; }
+
+  .content { display: none; padding: 32px 40px; max-width: 1200px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  .card { background: white; border-radius: 10px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card-header { font-size: 1.05rem; font-weight: 700; color: var(--indigo); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .card-indigo { border-left: 4px solid var(--indigo); }
+  .card-purple { border-left: 4px solid var(--purple); }
+  .card-teal { border-left: 4px solid var(--teal); }
+  .card-gold { border-left: 4px solid var(--gold); }
+  .card-cyan { border-left: 4px solid var(--cyan); }
+  .card-green { border-left: 4px solid var(--green); }
+  .card-orange { border-left: 4px solid var(--orange); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { background: var(--indigo); color: white; padding: 10px 12px; text-align: left; font-size: 0.79rem; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #FAFAFA; }
+  tr:hover td { background: #F0F2FF; }
+  th:first-child { border-radius: 6px 0 0 0; } th:last-child { border-radius: 0 6px 0 0; }
+  .th-purple { background: var(--purple); } .th-teal { background: var(--teal); }
+  .th-gold { background: #A0742A; } .th-cyan { background: #007A8C; }
+
+  .badge-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; }
+  .badge-indigo { background: #E8EAFF; color: var(--indigo); }
+  .badge-purple { background: #EDE0F5; color: var(--purple); }
+  .badge-green { background: var(--success); color: var(--green); }
+  .badge-gold { background: #FEF3CD; color: #A0742A; }
+  .badge-red { background: var(--danger); color: var(--red); }
+  .badge-teal { background: #E0F2F1; color: var(--teal); }
+  .badge-cyan { background: #E0F7FA; color: #007A8C; }
+  .badge-orange { background: #FFF3E0; color: var(--orange); }
+
+  .callout { padding: 14px 18px; border-radius: 8px; margin: 14px 0; font-size: 0.87rem; }
+  .callout-indigo { background: #F0F2FF; border-left: 4px solid var(--indigo); }
+  .callout-purple { background: #F5EEF8; border-left: 4px solid var(--purple); }
+  .callout-green { background: var(--success); border-left: 4px solid var(--green); }
+  .callout-gold { background: var(--warning); border-left: 4px solid var(--gold); }
+  .callout-red { background: var(--danger); border-left: 4px solid var(--red); }
+  .callout-cyan { background: #E0F7FA; border-left: 4px solid var(--cyan); }
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  .metric-tile { background: white; border-radius: 10px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 4px solid var(--indigo); }
+  .metric-tile .num { font-size: 1.9rem; font-weight: 800; color: var(--indigo); }
+  .metric-tile .label { font-size: 0.77rem; color: #666; margin-top: 4px; }
+  .metric-purple { border-top-color: var(--purple); } .metric-purple .num { color: var(--purple); }
+  .metric-teal { border-top-color: var(--teal); } .metric-teal .num { color: var(--teal); }
+  .metric-gold { border-top-color: var(--gold); } .metric-gold .num { color: #A0742A; }
+  .metric-cyan { border-top-color: var(--cyan); } .metric-cyan .num { color: #007A8C; }
+
+  .arch-diagram { background: #0A0E2A; border-radius: 12px; padding: 22px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 0.74rem; color: #E0E0E0; overflow-x: auto; line-height: 1.75; }
+  .arch-label { color: #7EC8E3; font-weight: bold; }
+  .arch-box { color: #A8E6CF; }
+  .arch-arrow { color: #FFD700; }
+  .arch-note { color: #AAA; font-style: italic; }
+  .arch-ai { color: #FF79C6; }
+  .arch-data { color: #50FA7B; }
+
+  .step-flow { display: flex; gap: 0; margin: 16px 0; }
+  .step { flex: 1; padding: 11px 8px; text-align: center; font-size: 0.75rem; font-weight: 600; position: relative; }
+  .step:not(:last-child)::after { content: '▶'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); color: var(--indigo); font-size: 1rem; z-index: 1; }
+  .step-a { background: #E8EAFF; color: var(--indigo); border: 2px solid var(--indigo); border-radius: 6px 0 0 6px; }
+  .step-b { background: #EDE0F5; color: var(--purple); border: 2px solid var(--purple); border-top: 2px solid var(--purple); border-bottom: 2px solid var(--purple); border-left: none; border-right: none; }
+  .step-c { background: #E0F7F4; color: var(--teal); border: 2px solid var(--teal); border-left: none; border-right: none; }
+  .step-d { background: #FEF9E7; color: #A0742A; border: 2px solid var(--gold); border-left: none; border-right: none; }
+  .step-e { background: #EAFAF1; color: var(--green); border: 2px solid var(--green); border-radius: 0 6px 6px 0; border-left: none; }
+
+  .rag-g { color: var(--green); font-weight: 700; }
+  .rag-a { color: var(--gold); font-weight: 700; }
+  .rag-r { color: var(--red); font-weight: 700; }
+
+  .vendor-card { border-radius: 10px; padding: 16px; margin-bottom: 12px; border: 2px solid; }
+  .vendor-recommend { border-color: var(--green); background: #EAFAF1; }
+  .vendor-secondary { border-color: var(--gold); background: #FEF9E7; }
+  .vendor-skip { border-color: #CCC; background: #FAFAFA; }
+
+  .ai-usecase { background: white; border-radius: 8px; padding: 14px; border-left: 4px solid var(--indigo); margin-bottom: 10px; }
+  .ai-usecase h4 { color: var(--indigo); font-size: 0.88rem; margin-bottom: 6px; }
+  .ai-usecase p { font-size: 0.8rem; color: #555; margin: 0; }
+
+  .v-box { background: white; border-radius: 10px; padding: 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .v-icon { font-size: 2rem; margin-bottom: 8px; }
+  .v-title { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+  .v-stat { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+
+  h2 { font-size: 1.4rem; color: #1a0533; margin-bottom: 6px; }
+  h3 { font-size: 1rem; color: var(--indigo); margin-bottom: 8px; font-weight: 700; }
+  h4 { font-size: 0.9rem; color: var(--dark); margin-bottom: 6px; font-weight: 600; }
+  p { margin-bottom: 10px; font-size: 0.87rem; }
+  ul { padding-left: 18px; margin-bottom: 10px; } li { font-size: 0.85rem; margin-bottom: 4px; }
+  code { background: #F0F0F0; padding: 2px 5px; border-radius: 3px; font-size: 0.79rem; font-family: 'Courier New', monospace; color: var(--indigo); }
+  strong { color: var(--dark); }
+  .section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 8px; }
+  .q-label { display: inline-block; background: var(--indigo); color: white; padding: 3px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; }
+  .answer-key { background: linear-gradient(135deg, #F0FFF4, #F0F2FF); border: 2px solid var(--green); border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; font-size: 0.87rem; }
+  .answer-key strong { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🏥 NewLife Hospital — Day 4: Data Intelligence, Analytics &amp; AI</h1>
+    <div class="subtitle">Data Architect School · Big Data · Unstructured Data · Clinical AI · Responsible ML · Vendor Selection</div>
+  </div>
+  <div class="badge">🤖 DAY 04 / 05</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">📋 Overview</div>
+  <div class="tab" onclick="showTab('q1')">Q1 Big Data</div>
+  <div class="tab" onclick="showTab('q2')">Q2 Unstructured Data</div>
+  <div class="tab" onclick="showTab('q3')">Q3 Analytics Platform</div>
+  <div class="tab" onclick="showTab('q4')">Q4 AI/ML Pipeline</div>
+  <div class="tab" onclick="showTab('q5')">Q5 Real-Time Intelligence</div>
+  <div class="tab" onclick="showTab('q6')">Q6 Vendor Selection</div>
+  <div class="tab" onclick="showTab('q7')">Q7 Responsible AI</div>
+  <div class="tab" onclick="showTab('q8')">Q8 ROI &amp; Value Realisation</div>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div id="overview" class="content active">
+  <h2>Data Intelligence, Analytics &amp; AI — Case Study Overview</h2>
+  <p style="color:#555; margin-bottom:20px;">NewLife Hospital's cloud platform (Day 3) is the foundation. Day 4 turns the data into intelligence — clinical AI, population health analytics, real-time alerting, and unstructured data processing at scale.</p>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="metric-tile"><div class="num">5PB+</div><div class="label">Estimated Data Volume</div></div>
+    <div class="metric-tile metric-purple"><div class="num">80%</div><div class="label">Healthcare Data is Unstructured</div></div>
+    <div class="metric-tile metric-teal"><div class="num">$11B</div><div class="label">Healthcare Breach Cost (avg. industry)</div></div>
+    <div class="metric-tile metric-cyan"><div class="num">30%</div><div class="label">Readmissions Preventable with AI</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-indigo">
+      <div class="card-header">🧠 Day 4 Scope — 8 Questions</div>
+      <table>
+        <tr><th>Q</th><th>Topic</th></tr>
+        <tr><td><strong>Q1</strong></td><td>Big Data Architecture — 3Vs for Healthcare</td></tr>
+        <tr><td><strong>Q2</strong></td><td>Unstructured Data Strategy — NLP, Imaging, Audio</td></tr>
+        <tr><td><strong>Q3</strong></td><td>Analytics Platform Design — BI, Clinical, Operational</td></tr>
+        <tr><td><strong>Q4</strong></td><td>AI/ML Pipeline — MLOps, Feature Engineering, Serving</td></tr>
+        <tr><td><strong>Q5</strong></td><td>Real-Time Intelligence — Streaming Analytics, Alerting</td></tr>
+        <tr><td><strong>Q6</strong></td><td>Vendor Selection — Databricks vs Snowflake vs SAS vs Cloud-Native</td></tr>
+        <tr><td><strong>Q7</strong></td><td>Responsible AI — Fairness, Explainability, FDA Governance</td></tr>
+        <tr><td><strong>Q8</strong></td><td>ROI &amp; Value Realisation Framework</td></tr>
+      </table>
+    </div>
+    <div class="card card-purple">
+      <div class="card-header">🏗️ Day 1–4 Architecture Progression</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="background:#F5EEF8; border-radius:6px; padding:10px; font-size:0.82rem; border-left:3px solid var(--purple);">
+          <strong>Day 1 — Data Modeling:</strong> Data Vault 2.0 in Silver, Star Schema in Gold. Hub &amp; Satellite clinical entities. <span class="badge-pill badge-purple">Schema layer</span>
+        </div>
+        <div style="background:#E0F2F1; border-radius:6px; padding:10px; font-size:0.82rem; border-left:3px solid var(--teal);">
+          <strong>Day 2 — Data Management:</strong> MDM golden records, DQ rules, lifecycle governance, security. <span class="badge-pill badge-teal">Quality layer</span>
+        </div>
+        <div style="background:#E8EAFF; border-radius:6px; padding:10px; font-size:0.82rem; border-left:3px solid var(--indigo);">
+          <strong>Day 3 — Cloud Platform:</strong> Azure Lakehouse (Bronze/Silver/Gold), FHIR APIs, multi-region, Zero Trust. <span class="badge-pill badge-indigo">Infrastructure layer</span>
+        </div>
+        <div style="background:linear-gradient(135deg, #E8EAFF, #E0F7FA); border-radius:6px; padding:10px; font-size:0.82rem; border-left:3px solid var(--cyan);">
+          <strong>Day 4 — Intelligence ← YOU ARE HERE:</strong> Big data processing, NLP, clinical AI, real-time alerting, BI. <span class="badge-pill badge-cyan">Intelligence layer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-cyan">
+    <div class="card-header">📊 NewLife Hospital Data Landscape</div>
+    <div class="grid-4">
+      <div class="v-box"><div class="v-icon">🏥</div><div class="v-title">Structured</div><div class="v-stat" style="color:var(--indigo);">20%</div><p style="font-size:0.78rem;">EHR records, lab results, billing codes, vitals — already on lakehouse</p></div>
+      <div class="v-box"><div class="v-icon">📄</div><div class="v-title">Semi-Structured</div><div class="v-stat" style="color:var(--teal);">15%</div><p style="font-size:0.78rem;">HL7 v2 messages, FHIR JSON, ADT feeds — normalized in Silver zone</p></div>
+      <div class="v-box"><div class="v-icon">📝</div><div class="v-title">Unstructured Text</div><div class="v-stat" style="color:var(--purple);">50%</div><p style="font-size:0.78rem;">Clinical notes, discharge summaries, radiology reports, pathology — requires NLP</p></div>
+      <div class="v-box"><div class="v-icon">🖼️</div><div class="v-title">Binary / Imaging</div><div class="v-stat" style="color:#A0742A;">15%</div><p style="font-size:0.78rem;">DICOM (CT, MRI, X-ray), pathology slides, ECG signals — requires specialised AI</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q1: BIG DATA ===== -->
+<div id="q1" class="content">
+  <span class="q-label">QUESTION 1</span>
+  <h2>Big Data Architecture — The 3Vs for NewLife Hospital</h2>
+  <p>Analyse the big data characteristics of NewLife Hospital's data estate and design an architecture that handles volume, velocity, and variety at scale.</p>
+
+  <div class="answer-key"><strong>✅ Key Insight:</strong> NewLife Hospital's data challenge is primarily a <em>variety</em> problem (80% unstructured), not just a volume one. The architecture must handle 5PB+ of diverse clinical data types with a distributed processing layer (Apache Spark on Databricks) on top of the Day 3 lakehouse.</div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="card" style="border-top:5px solid var(--indigo);">
+      <div class="card-header" style="color:var(--indigo);">📦 VOLUME</div>
+      <div style="font-size:1.8rem; font-weight:800; color:var(--indigo); margin-bottom:8px;">5 PB+</div>
+      <ul style="font-size:0.82rem;">
+        <li>300 hospitals × avg. 1M patients each = 300M patient records</li>
+        <li>DICOM imaging: avg. 1GB per study × millions of studies/yr</li>
+        <li>Vitals: 1M+ IoMT events/min across ICUs &amp; wards</li>
+        <li>Clinical notes: avg. 5KB × 10M encounters/yr = 50TB text/yr</li>
+        <li>Lab results: 500K results/day across 300 facilities</li>
+      </ul>
+      <div class="callout callout-indigo" style="margin-top:10px; font-size:0.8rem;"><strong>Scale approach:</strong> ADLS Gen2 + Delta Lake (Day 3). Cost-optimised tiered storage (Hot/Cool/Archive). Databricks auto-scaling Spark clusters for batch compute.</div>
+    </div>
+    <div class="card" style="border-top:5px solid var(--teal);">
+      <div class="card-header" style="color:var(--teal);">⚡ VELOCITY</div>
+      <div style="font-size:1.8rem; font-weight:800; color:var(--teal); margin-bottom:8px;">&lt;5 sec</div>
+      <ul style="font-size:0.82rem;">
+        <li><strong>Real-time:</strong> Vital signs, nurse alerts, ADT admit/discharge events</li>
+        <li><strong>Near-real-time (&lt;1 min):</strong> Lab critical value alerts, medication safety checks</li>
+        <li><strong>Micro-batch (5 min):</strong> Sepsis scoring, patient deterioration models</li>
+        <li><strong>Hourly batch:</strong> Operational dashboards, bed management</li>
+        <li><strong>Daily batch:</strong> Population health reports, billing reconciliation</li>
+      </ul>
+      <div class="callout callout-green" style="margin-top:10px; font-size:0.8rem;"><strong>Velocity approach:</strong> Azure Event Hubs → Databricks Structured Streaming → Delta Live Tables (real-time). ADF for hourly/daily batch jobs.</div>
+    </div>
+    <div class="card" style="border-top:5px solid var(--purple);">
+      <div class="card-header" style="color:var(--purple);">🎭 VARIETY</div>
+      <div style="font-size:1.8rem; font-weight:800; color:var(--purple); margin-bottom:8px;">7 types</div>
+      <ul style="font-size:0.82rem;">
+        <li><strong>Structured:</strong> EHR tables, lab results, billing codes</li>
+        <li><strong>Semi-structured:</strong> HL7 v2, FHIR JSON, CSV</li>
+        <li><strong>Unstructured text:</strong> Clinical notes, discharge letters, pathology reports</li>
+        <li><strong>Medical imaging:</strong> DICOM (CT, MRI, X-ray, ultrasound)</li>
+        <li><strong>Time-series:</strong> ECG, continuous vitals streams</li>
+        <li><strong>Audio:</strong> Physician dictations, patient interviews</li>
+        <li><strong>Video:</strong> Surgical recordings, gait analysis</li>
+      </ul>
+      <div class="callout callout-purple" style="margin-top:10px; font-size:0.8rem;"><strong>Variety approach:</strong> Unified Bronze zone accepts all formats. Specialised pipelines per type: NLP for text, DICOM service for imaging, Azure Data Explorer for time-series.</div>
+    </div>
+  </div>
+
+  <div class="card card-indigo">
+    <div class="card-header">🏗️ Big Data Processing Architecture</div>
+    <div class="arch-diagram">
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════</span>
+<span class="arch-label">  NEWLIFE HOSPITAL — BIG DATA PROCESSING STACK</span>
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════</span>
+
+<span class="arch-label">DATA SOURCES (7 variety types)</span>
+┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐
+│ EHR  │ │ HL7  │ │DICOM │ │ IoMT │ │Notes │ │ ECG  │ │Audio │
+│ SQL  │ │ JSON │ │Binary│ │Stream│ │ Text │ │Signal│ │Video │
+└──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘ └──┬───┘
+   └─────────┴─────────┴────────┴─────────┴─────────┴────────┘
+                              │
+         ┌────────────────────┼────────────────────┐
+         │  INGESTION (Day 3) │                    │
+    ┌────▼────┐         ┌─────▼─────┐       ┌─────▼────┐
+    │  ADF    │         │Event Hubs │       │ DICOM    │
+    │  Batch  │         │Streaming  │       │ Service  │
+    └────┬────┘         └─────┬─────┘       └─────┬────┘
+         └────────────────────┼────────────────────┘
+                              │
+<span class="arch-label">════════════ BRONZE ZONE (Raw, Immutable) ════════════════════</span>
+         All formats land here. No processing yet. Partition by country/date.
+
+<span class="arch-label">════════════ DISTRIBUTED PROCESSING (Apache Spark on Databricks) ═════</span>
+    ┌─────────────────────────────────────────────────────────┐
+    │  Batch Jobs:      ADF-triggered Databricks notebooks    │
+    │  Streaming Jobs:  Structured Streaming (Event Hubs)     │
+    │  ML Training:     Databricks ML Runtime + MLflow        │
+    │  NLP:             Azure Language Service + custom BERT  │
+    │  Imaging AI:      Azure AI Vision + custom CNN models   │
+    └─────────────────────────────────────────────────────────┘
+                              │
+<span class="arch-label">════════════ SILVER ZONE (Conformed, MDM, DQ-validated) ══════</span>
+    FHIR-normalised │ Golden records │ DQ-checked │ PHI-scoped
+
+<span class="arch-label">════════════ GOLD ZONE (Analytics-Ready, De-identified) ══════</span>
+    Star Schema │ Aggregated │ Sentiment scores │ NLP entities
+
+<span class="arch-label">════════════ CONSUMPTION ════════════════════════════════════</span>
+    Power BI │ FHIR API │ Synapse SQL │ Azure ML │ OpenAI (de-ID)
+    </div>
+  </div>
+
+  <div class="card card-teal">
+    <div class="card-header">⚡ Apache Spark — Why It's the Right Engine</div>
+    <div class="grid-3">
+      <div style="background:#E0F2F1; padding:12px; border-radius:8px; font-size:0.82rem;">
+        <h4 style="color:var(--teal);">In-Memory Processing</h4>
+        <p>100× faster than Hadoop MapReduce for iterative ML training. Keeps intermediate clinical features in memory across ML pipeline stages.</p>
+      </div>
+      <div style="background:#E0F2F1; padding:12px; border-radius:8px; font-size:0.82rem;">
+        <h4 style="color:var(--teal);">Unified Batch + Streaming</h4>
+        <p>Same Spark engine for nightly batch (EHR snapshots) and real-time streaming (vitals). Reduces operational complexity — one team, one platform.</p>
+      </div>
+      <div style="background:#E0F2F1; padding:12px; border-radius:8px; font-size:0.82rem;">
+        <h4 style="color:var(--teal);">Delta Live Tables (DLT)</h4>
+        <p>Declarative ETL pipelines with built-in DQ constraints. Define Bronze → Silver → Gold as a pipeline. Auto-retry, lineage tracking, quarantine of bad records.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q2: UNSTRUCTURED DATA ===== -->
+<div id="q2" class="content">
+  <span class="q-label">QUESTION 2</span>
+  <h2>Unstructured Data Strategy — NLP, Imaging &amp; Audio</h2>
+  <p>80% of healthcare data is unstructured. How would you process clinical notes, radiology images, ECG signals, and physician audio to extract clinical intelligence?</p>
+
+  <div class="answer-key"><strong>✅ Key Insight:</strong> Unstructured data is where the highest clinical value is locked. A clinical note contains 10× more diagnostic signal than a structured ICD-10 code. Strategy: extract structured entities (conditions, medications, procedures) from text using NLP; detect pathology in images using computer vision; transcribe and analyse audio using speech-to-text.</div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">📝 Clinical NLP Pipeline</div>
+      <div class="step-flow" style="flex-direction:column; gap:4px;">
+        <div style="background:#EDE0F5; border-radius:6px; padding:10px; font-size:0.82rem; display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:700; color:var(--purple); min-width:24px;">1</span>
+          <div><strong>Ingest:</strong> Clinical notes from EHR → Bronze zone (raw text, encrypted, jurisdiction-scoped)</div>
+        </div>
+        <div style="text-align:center; color:var(--purple);">↓</div>
+        <div style="background:#EDE0F5; border-radius:6px; padding:10px; font-size:0.82rem; display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:700; color:var(--purple); min-width:24px;">2</span>
+          <div><strong>De-identify:</strong> Microsoft Presidio + Azure Cognitive Services — strip PHI before any AI model sees the text (required for OpenAI use)</div>
+        </div>
+        <div style="text-align:center; color:var(--purple);">↓</div>
+        <div style="background:#EDE0F5; border-radius:6px; padding:10px; font-size:0.82rem; display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:700; color:var(--purple); min-width:24px;">3</span>
+          <div><strong>NER (Named Entity Recognition):</strong> Azure Language Service (Text Analytics for Health) → extracts: diagnoses (ICD-10), medications (RxNorm), procedures (CPT), body parts (SNOMED CT anatomy)</div>
+        </div>
+        <div style="text-align:center; color:var(--purple);">↓</div>
+        <div style="background:#EDE0F5; border-radius:6px; padding:10px; font-size:0.82rem; display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:700; color:var(--purple); min-width:24px;">4</span>
+          <div><strong>Relation Extraction:</strong> "Patient has allergic reaction to [penicillin]" → links drug + reaction. Adds to FHIR AllergyIntolerance resource.</div>
+        </div>
+        <div style="text-align:center; color:var(--purple);">↓</div>
+        <div style="background:#EDE0F5; border-radius:6px; padding:10px; font-size:0.82rem; display:flex; align-items:center; gap:10px;">
+          <span style="font-weight:700; color:var(--purple); min-width:24px;">5</span>
+          <div><strong>Write to Silver:</strong> Extracted entities stored as structured FHIR resources alongside the original note reference. Original note never modified.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-header">🖼️ Medical Imaging AI Pipeline</div>
+      <table>
+        <tr><th>Modality</th><th>AI Approach</th><th>Output</th><th>Clinical Use</th></tr>
+        <tr><td>CT Scan</td><td>3D CNN (VGG/ResNet variant)</td><td>Lesion probability map</td><td>Lung nodule, PE detection</td></tr>
+        <tr><td>Chest X-Ray</td><td>DenseNet + attention maps</td><td>Pathology probability scores</td><td>Pneumonia, TB, fracture</td></tr>
+        <tr><td>MRI Brain</td><td>U-Net segmentation</td><td>Tumour volume, lesion mask</td><td>Stroke, tumour monitoring</td></tr>
+        <tr><td>Pathology slide</td><td>Whole Slide Image (WSI) CNN</td><td>Cell-level malignancy score</td><td>Cancer grading (Gleason)</td></tr>
+        <tr><td>ECG signal</td><td>1D CNN + LSTM</td><td>Arrhythmia classification</td><td>AFib, MI, QT prolongation</td></tr>
+        <tr><td>Retinal fundus</td><td>Inception CNN</td><td>DR grade (0–4)</td><td>Diabetic retinopathy</td></tr>
+      </table>
+      <div class="callout callout-gold" style="margin-top:12px; font-size:0.8rem;">
+        <strong>Storage:</strong> DICOM metadata in Azure Health Data Services (DICOM service). Pixel data (blobs) in ADLS Bronze. AI model predictions written back to FHIR DiagnosticReport resource. Original images never modified — immutable audit trail.
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-cyan">
+    <div class="card-header">🎤 Audio &amp; Speech Pipeline</div>
+    <div class="grid-3">
+      <div style="background:#E0F7FA; padding:14px; border-radius:8px;">
+        <h4 style="color:#007A8C;">Physician Dictation</h4>
+        <p style="font-size:0.82rem;">Speech-to-text via Azure Speech Service (HIPAA-compliant, medical vocabulary) → transcribed note → fed into clinical NLP pipeline above. Replaces manual transcription, saves 30 min/physician/day.</p>
+      </div>
+      <div style="background:#E0F7FA; padding:14px; border-radius:8px;">
+        <h4 style="color:#007A8C;">Patient Interviews</h4>
+        <p style="font-size:0.82rem;">Consent-based recording of intake interviews. Speaker diarisation (patient vs clinician). Sentiment analysis on patient-reported symptoms. Feeds into symptom burden scoring.</p>
+      </div>
+      <div style="background:#E0F7FA; padding:14px; border-radius:8px;">
+        <h4 style="color:#007A8C;">Alert Audio (ICU)</h4>
+        <p style="font-size:0.82rem;">Machine-generated alarms (ventilators, infusion pumps) transcribed and correlated with vitals. Alarm fatigue detection — distinguishes critical from nuisance alerts.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-indigo">
+    <div class="card-header">🛠️ NLP Tool Stack — Azure Text Analytics for Health</div>
+    <table>
+      <tr><th>Capability</th><th>Azure Service</th><th>Clinical Entity Extracted</th><th>Ontology Output</th></tr>
+      <tr><td>Named Entity Recognition</td><td>Text Analytics for Health</td><td>Diagnoses, Medications, Procedures, Symptoms, Body Parts</td><td>ICD-10, RxNorm, CPT, SNOMED CT</td></tr>
+      <tr><td>Relation Extraction</td><td>Text Analytics for Health</td><td>Drug-Dosage, Condition-BodySite, Med-Allergy links</td><td>FHIR resource relationships</td></tr>
+      <tr><td>Assertion Detection</td><td>Text Analytics for Health</td><td>Negation ("no signs of…"), uncertainty ("possible…"), historical</td><td>FHIR verificationStatus</td></tr>
+      <tr><td>Clinical Summarisation</td><td>Azure OpenAI GPT-4 (de-ID)</td><td>Discharge summary → structured problem list</td><td>FHIR Composition resource</td></tr>
+      <tr><td>ICD-10 Auto-coding</td><td>Fine-tuned GPT-4 (de-ID)</td><td>Free-text diagnosis → ICD-10 code suggestion + confidence</td><td>ICD-10-CM / ICD-10-PCS</td></tr>
+      <tr><td>Multilingual NLP</td><td>Azure Translator + Text Analytics</td><td>Non-English notes (90+ countries) → English → NLP pipeline</td><td>Same ontologies</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Q3: ANALYTICS PLATFORM ===== -->
+<div id="q3" class="content">
+  <span class="q-label">QUESTION 3</span>
+  <h2>Analytics Platform Design</h2>
+  <p>Design the analytics platform that gives clinicians, executives, and population health teams the insights they need from NewLife Hospital's data.</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Three-tier analytics: Operational BI (Power BI, near real-time, facility managers), Clinical Intelligence (FHIR-embedded risk scores, physicians), Population Health (Synapse SQL on de-ID Gold zone, epidemiologists). All layers enforce role-based data access — a ward nurse never sees global data.</div>
+
+  <div class="card card-indigo">
+    <div class="card-header">📊 Analytics Architecture — Three Tiers</div>
+    <div class="arch-diagram">
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════</span>
+<span class="arch-label">  NEWLIFE ANALYTICS PLATFORM — THREE-TIER ARCHITECTURE</span>
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════</span>
+
+<span class="arch-label">TIER 3 — POPULATION HEALTH (De-identified, Global)</span>
+┌──────────────────────────────────────────────────────────────────┐
+│  <span class="arch-box">Gold Zone (ADLS)</span>  →  <span class="arch-box">Azure Synapse SQL</span>  →  <span class="arch-box">Power BI Embedded</span>        │
+│  De-ID aggregates │ SQL ad-hoc queries │ Population dashboards   │
+│  Disease prevalence │ Treatment outcomes │ Care programme ROI     │
+│  Users: Epidemiologists, CMO, Health Ministers, Research teams   │
+└──────────────────────────────────────────────────────────────────┘
+
+<span class="arch-label">TIER 2 — CLINICAL INTELLIGENCE (PHI-scoped, per facility)</span>
+┌──────────────────────────────────────────────────────────────────┐
+│  <span class="arch-box">Silver Zone (Delta Lake)</span>  →  <span class="arch-box">Azure ML Scoring API</span>             │
+│                             →  <span class="arch-box">FHIR Risk Flag Resources</span>       │
+│                             →  <span class="arch-box">Clinical Decision Support App</span>   │
+│  Sepsis risk │ Readmission risk │ Drug interaction alerts        │
+│  NLP-extracted entities │ Imaging AI findings                   │
+│  Users: Physicians (scoped to their patients), Clinical leads    │
+└──────────────────────────────────────────────────────────────────┘
+
+<span class="arch-label">TIER 1 — OPERATIONAL BI (Real-time, per facility)</span>
+┌──────────────────────────────────────────────────────────────────┐
+│  <span class="arch-box">Event Hubs Stream</span>  →  <span class="arch-box">Stream Analytics</span>  →  <span class="arch-box">Power BI Streaming</span>  │
+│  Bed occupancy │ ED wait times │ Staff ratios │ Theatre util.     │
+│  Patient flow (Admit→Discharge) │ Pharmacy stock │ Queue lengths │
+│  Users: Ward managers, Operations team, Facility directors       │
+└──────────────────────────────────────────────────────────────────┘
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">📈 Power BI Architecture — RLS for PHI</div>
+      <table>
+        <tr><th>Dashboard Type</th><th>Refresh</th><th>Data Source</th><th>RLS Scope</th></tr>
+        <tr><td><strong>Operational Bed Board</strong></td><td>5 min</td><td>Event Hubs → Stream Analytics</td><td>Facility-level only</td></tr>
+        <tr><td><strong>Clinical Quality</strong></td><td>Daily</td><td>Gold Zone, Synapse</td><td>Department-level</td></tr>
+        <tr><td><strong>Population Health</strong></td><td>Weekly</td><td>Gold Zone, de-ID only</td><td>No PHI, global view</td></tr>
+        <tr><td><strong>Executive KPI</strong></td><td>Daily</td><td>Gold Zone, aggregated</td><td>Group/country level</td></tr>
+        <tr><td><strong>Research Portal</strong></td><td>On-demand</td><td>Research zone, de-ID</td><td>IRB-approved cohort</td></tr>
+      </table>
+      <div class="callout callout-purple" style="margin-top:10px; font-size:0.8rem;"><strong>Row-Level Security:</strong> Azure AD group = Power BI RLS role. A physician in Singapore sees Singapore patient data only. RLS is enforced at the dataset level — not the report level — so it cannot be bypassed by export.</div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">🎯 Key Clinical KPIs — Analytics Catalog</div>
+      <table>
+        <tr><th>KPI</th><th>Formula</th><th>Threshold</th></tr>
+        <tr><td>Hospital-Acquired Infection Rate</td><td>HAI events / 1,000 patient-days</td><td><span class="rag-g">≤1.0 ✅</span> <span class="rag-r">&gt;2.0 🔴</span></td></tr>
+        <tr><td>30-Day Readmission Rate</td><td>Readmissions / Discharges × 100</td><td><span class="rag-g">≤8% ✅</span> <span class="rag-r">&gt;15% 🔴</span></td></tr>
+        <tr><td>Average Length of Stay</td><td>Σ LOS / Total admissions</td><td>Benchmark by DRG</td></tr>
+        <tr><td>ED Door-to-Doctor Time</td><td>Triage time − Arrival time</td><td><span class="rag-g">≤15 min ✅</span> <span class="rag-r">&gt;30 min 🔴</span></td></tr>
+        <tr><td>Medication Error Rate</td><td>Medication errors / 100 admin.</td><td><span class="rag-g">≤0.1% ✅</span> <span class="rag-r">&gt;0.5% 🔴</span></td></tr>
+        <tr><td>Sepsis Bundle Compliance</td><td>Bundles completed on time / Total sepsis events</td><td><span class="rag-g">≥85% ✅</span> <span class="rag-r">&lt;70% 🔴</span></td></tr>
+        <tr><td>Bed Occupancy Rate</td><td>Occupied beds / Total beds × 100</td><td><span class="rag-a">75–85% 🟡</span> optimal</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q4: AI/ML PIPELINE ===== -->
+<div id="q4" class="content">
+  <span class="q-label">QUESTION 4</span>
+  <h2>AI/ML Pipeline — MLOps for Healthcare</h2>
+  <p>Design the end-to-end AI/ML pipeline from feature engineering to model serving and monitoring for clinical AI applications.</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Azure Machine Learning (MLOps platform) + Databricks Feature Store + MLflow for experiment tracking + Azure ML managed endpoints for serving. Every clinical model goes through validation, sign-off, and drift monitoring. Human-in-the-loop for all patient-facing predictions — no fully automated clinical decisions.</div>
+
+  <div class="card card-indigo">
+    <div class="card-header">🔄 End-to-End MLOps Pipeline</div>
+    <div class="step-flow">
+      <div class="step step-a">1. FEATURE<br>ENGINEERING<br><small>Databricks Feature Store</small></div>
+      <div class="step step-b">2. EXPERIMENT<br>TRACKING<br><small>MLflow + Azure ML</small></div>
+      <div class="step step-c">3. MODEL<br>VALIDATION<br><small>Clinical + Statistical</small></div>
+      <div class="step step-d">4. DEPLOYMENT<br>APPROVAL<br><small>CMO Sign-off + FDA</small></div>
+      <div class="step step-e">5. SERVING +<br>MONITORING<br><small>AML Endpoints + Drift</small></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">🔧 Feature Engineering — Databricks Feature Store</div>
+      <table>
+        <tr><th>Feature Group</th><th>Features</th><th>Source</th><th>Freshness</th></tr>
+        <tr><td><strong>Vital Signs</strong></td><td>HR, BP, SpO2, RR, Temp (last 24h stats)</td><td>IoMT stream → Silver</td><td>5 min</td></tr>
+        <tr><td><strong>Lab Values</strong></td><td>WBC, Lactate, Creatinine, BNP, troponin</td><td>LIS batch → Silver</td><td>1 hr</td></tr>
+        <tr><td><strong>NLP Features</strong></td><td>Symptom count, negation flags, sentiment score</td><td>NLP pipeline → Gold</td><td>Daily</td></tr>
+        <tr><td><strong>Demographics</strong></td><td>Age, gender, comorbidity count, Charlson score</td><td>EHR → Golden Patient</td><td>On admit</td></tr>
+        <tr><td><strong>Encounter</strong></td><td>LOS so far, ICU flag, procedure count, drug count</td><td>EHR batch → Silver</td><td>Hourly</td></tr>
+        <tr><td><strong>Admission History</strong></td><td>30/90/365-day prior admissions, readmit flag</td><td>Silver MPI crosswalk</td><td>Daily</td></tr>
+      </table>
+      <div class="callout callout-purple" style="margin-top:10px; font-size:0.8rem;"><strong>Feature Store advantage:</strong> Sepsis model and readmission model share the same "vital signs" feature group — no duplication. Feature lineage tracks exactly which Silver data each feature was derived from (HIPAA audit requirement).</div>
+    </div>
+
+    <div class="card card-teal">
+      <div class="card-header">🩺 Clinical AI Use Cases — Production Models</div>
+      <div class="ai-usecase">
+        <h4>🔴 Sepsis Early Warning System</h4>
+        <p><strong>Model:</strong> XGBoost + LSTM ensemble | <strong>Input:</strong> Vitals + Labs (real-time) | <strong>Output:</strong> Score 0–100, alert to nurse if &gt;70 | <strong>Benefit:</strong> 6-hour earlier detection → 25% mortality reduction | <strong>Validation:</strong> AUROC &gt;0.87 on held-out cohort</p>
+      </div>
+      <div class="ai-usecase">
+        <h4>🟡 30-Day Readmission Risk</h4>
+        <p><strong>Model:</strong> Gradient Boosting | <strong>Input:</strong> Encounter history + demographics + comorbidities | <strong>Output:</strong> Risk % + top 3 drivers | <strong>Benefit:</strong> Target discharge planning → 15% readmission reduction</p>
+      </div>
+      <div class="ai-usecase">
+        <h4>💊 Drug Interaction Alert</h4>
+        <p><strong>Model:</strong> Rules engine + transformer NLP | <strong>Input:</strong> Active medication list (RxNorm) | <strong>Output:</strong> Severity-ranked interaction alerts | <strong>Benefit:</strong> Catches 5% of orders with dangerous interactions missed by pharmacist</p>
+      </div>
+      <div class="ai-usecase">
+        <h4>📋 ICD-10 Auto-Coding</h4>
+        <p><strong>Model:</strong> Fine-tuned GPT-4 (de-ID clinical notes) | <strong>Input:</strong> Discharge note text | <strong>Output:</strong> Top-3 ICD-10 suggestions + confidence | <strong>Benefit:</strong> Coder productivity +40%, coding accuracy +12%</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">📋 Model Lifecycle — From Training to Retirement</div>
+    <table>
+      <tr><th>Stage</th><th>Activity</th><th>Artefact</th><th>Governance Gate</th></tr>
+      <tr><td><strong>Data Prep</strong></td><td>Feature engineering, cohort selection, de-ID for training</td><td>Feature Store version snapshot</td><td>Data governance approval</td></tr>
+      <tr><td><strong>Training</strong></td><td>MLflow experiment tracking, hyperparameter tuning (AutoML)</td><td>Experiment run log, model pickle</td><td>Statistical validation (AUROC, F1)</td></tr>
+      <tr><td><strong>Validation</strong></td><td>Hold-out test set, fairness analysis (Responsible AI dashboard), clinical review</td><td>Validation report</td><td>Clinical committee + CMO sign-off</td></tr>
+      <tr><td><strong>Registration</strong></td><td>Model registered in Azure ML Registry with version tag</td><td>Model card (performance, bias, limitations)</td><td>Information Security review</td></tr>
+      <tr><td><strong>Deployment</strong></td><td>Blue-green deploy to Azure ML managed online endpoint</td><td>Scoring API endpoint, integration tests</td><td>IT Change Advisory Board</td></tr>
+      <tr><td><strong>Monitoring</strong></td><td>Data drift (input), prediction drift (output), business KPI tracking</td><td>Drift reports, dashboards</td><td>Auto-alert if AUROC drops &gt;5%</td></tr>
+      <tr><td><strong>Retirement</strong></td><td>Deprecate when new model validated; archive all artefacts 7 years (HIPAA)</td><td>Archived model + audit trail</td><td>Clinical committee approval</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Q5: REAL-TIME INTELLIGENCE ===== -->
+<div id="q5" class="content">
+  <span class="q-label">QUESTION 5</span>
+  <h2>Real-Time Intelligence — Streaming Analytics &amp; Alerting</h2>
+  <p>How would you architect real-time clinical intelligence for NewLife Hospital to detect patient deterioration within minutes of onset?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Lambda Architecture — real-time path (Event Hubs → Databricks Structured Streaming → Azure ML real-time endpoint → alert) runs in parallel with batch path (ADLS Delta Lake → population scoring). Alert is delivered to the EHR worklist and the physician's mobile device within &lt;2 minutes of trigger.</div>
+
+  <div class="card card-cyan">
+    <div class="card-header">⚡ Real-Time Clinical Alert Pipeline</div>
+    <div class="arch-diagram">
+<span class="arch-label">PATIENT EVENT → DETECTION → ALERT → CLINICAL ACTION</span>
+
+<span class="arch-label">SOURCES (continuous, 24/7)</span>
+Bedside monitors (HR, BP, SpO2, RR, Temp)
+         │
+         ▼  Azure IoT Hub
+<span class="arch-label">INGEST</span>   Event Hubs (partitioned by patient_id, facility_id)
+         │
+         ▼  Databricks Structured Streaming
+<span class="arch-label">PROCESS</span>  Window: 5-min tumbling window per patient
+         │  Calculate: NEWS2 score + delta trends
+         │  Join: Latest lab results (Delta Live Tables)
+         │  Score: Call Azure ML Sepsis endpoint (&lt;50ms)
+         │
+         ▼
+<span class="arch-label">EVALUATE</span> Score &gt; 70? → ALERT
+         Score 50–70? → WATCH (highlight in dashboard)
+         Score &lt; 50? → NORMAL (background monitoring)
+         │
+         ▼
+<span class="arch-label">ALERT DELIVERY (&lt;2 min from trigger)</span>
+         ├── EHR Worklist Update (FHIR Flag resource)
+         ├── Clinical App Push Notification (physician mobile)
+         ├── Nurse Call System Integration (bed alarm)
+         └── Power BI Streaming Dashboard (bed board update)
+         │
+         ▼
+<span class="arch-label">AUDIT LOG</span> Every alert: patient_id, score, features, timestamp, delivered_to, acknowledged_by
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-indigo">
+      <div class="card-header">📐 NEWS2 Score — Real-Time Clinical Trigger</div>
+      <table>
+        <tr><th>Vital</th><th>Normal Range</th><th>Score 1</th><th>Score 2</th><th>Score 3</th></tr>
+        <tr><td>Resp Rate (breaths/min)</td><td>12–20</td><td>9–11 / 21–24</td><td>—</td><td>≤8 / ≥25</td></tr>
+        <tr><td>SpO2 (%)</td><td>≥96</td><td>94–95</td><td>92–93</td><td>≤91</td></tr>
+        <tr><td>Systolic BP (mmHg)</td><td>111–219</td><td>101–110 / ≥220</td><td>91–100</td><td>≤90</td></tr>
+        <tr><td>Heart Rate (bpm)</td><td>51–90</td><td>41–50 / 91–110</td><td>111–130</td><td>≤40 / ≥131</td></tr>
+        <tr><td>Temperature (°C)</td><td>36.1–38.0</td><td>35.1–36.0 / 38.1–39.0</td><td>39.1+</td><td>≤35.0</td></tr>
+        <tr><td>Consciousness</td><td>Alert</td><td>—</td><td>—</td><td>CVPU</td></tr>
+      </table>
+      <div class="callout callout-indigo" style="margin-top:10px; font-size:0.8rem;"><strong>Composite alert:</strong> NEWS2 ≥5 OR any single score of 3 → immediate clinical response. Databricks computes this score in real-time as vitals stream in from IoMT devices.</div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">⏱️ Real-Time SLAs</div>
+      <table>
+        <tr><th>Metric</th><th>Target</th><th>Failure Action</th></tr>
+        <tr><td>Vitals ingestion lag</td><td>&lt;5 seconds from device</td><td>IoT Hub alert, fallback to manual vitals</td></tr>
+        <tr><td>Sepsis score computation</td><td>&lt;30 seconds from new vitals</td><td>Databricks auto-scale, SLA page</td></tr>
+        <tr><td>Alert delivery to EHR</td><td>&lt;2 minutes end-to-end</td><td>FHIR API SLA alert, ops escalation</td></tr>
+        <tr><td>Alert push to physician app</td><td>&lt;30 seconds from alert</td><td>SMS fallback if push fails</td></tr>
+        <tr><td>False positive rate</td><td>&lt;20% (clinically acceptable)</td><td>Model retrain trigger if &gt;30%</td></tr>
+        <tr><td>Streaming pipeline uptime</td><td>99.99%</td><td>Active-active Databricks clusters, DLQ</td></tr>
+      </table>
+      <div class="callout callout-gold" style="margin-top:10px; font-size:0.8rem;"><strong>⚠️ Alarm Fatigue Mitigation:</strong> Suppress re-alert for same patient within 15 min unless score worsens by &gt;2 points. Suppressed alerts still logged. Daily alert volume KPI monitored by clinical committee — target &lt;5 actionable alerts per nurse per shift.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q6: VENDOR SELECTION ===== -->
+<div id="q6" class="content">
+  <span class="q-label">QUESTION 6</span>
+  <h2>Vendor Selection — Analytics &amp; AI Platform</h2>
+  <p>Evaluate the leading vendors for NewLife Hospital's analytics and AI platform. Which stack would you recommend and why?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Azure-native stack as primary (Databricks + Synapse + Azure ML + Power BI) — deepest healthcare compliance, tightest integration, single vendor accountability for HIPAA BAA. SAS for regulated statistical modelling in clinical trials (they invented it). Avoid fragmented multi-vendor stacks for primary workloads.</div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="vendor-card vendor-recommend">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1rem;">🔷 Azure Databricks + Synapse + Azure ML</strong>
+        <span class="badge-pill badge-green">PRIMARY ✅</span>
+      </div>
+      <table style="font-size:0.8rem;">
+        <tr><td><strong>Strengths:</strong></td><td>HIPAA BAA across all services; Delta Lake + ACID for PHI; MLflow built-in; unified batch+streaming; Azure AD integration; 60+ compliance certs</td></tr>
+        <tr><td><strong>Best for:</strong></td><td>Clinical AI models, real-time streaming, lakehouse processing, FHIR API serving, all PHI workloads</td></tr>
+        <tr><td><strong>Limitations:</strong></td><td>Higher list price vs Snowflake for pure SQL workloads; Databricks licensing adds cost on top of Azure compute</td></tr>
+        <tr><td><strong>Cost model:</strong></td><td>DBU (Databricks Units) + Azure compute + Synapse + Azure ML — budget $2–5M/yr at NewLife scale</td></tr>
+      </table>
+    </div>
+    <div class="vendor-card vendor-secondary">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1rem;">❄️ Snowflake</strong>
+        <span class="badge-pill badge-gold">SECONDARY (BI-only)</span>
+      </div>
+      <table style="font-size:0.8rem;">
+        <tr><td><strong>Strengths:</strong></td><td>Best pure SQL query performance; Snowpark for Python; Data Sharing for research consortium; lowest TCO for ad-hoc analytics</td></tr>
+        <tr><td><strong>Best for:</strong></td><td>Population health SQL analytics, research data sharing, BI workloads where Spark is overkill</td></tr>
+        <tr><td><strong>Limitations:</strong></td><td>No native streaming (uses Snowpipe — batch micro); limited ML compared to Azure ML; no DICOM/FHIR native support</td></tr>
+        <tr><td><strong>Decision:</strong></td><td>Use ONLY if team is SQL-first and not doing ML. Not recommended as primary for clinical AI.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="vendor-card vendor-secondary">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1rem;">📊 SAS Viya</strong>
+        <span class="badge-pill badge-gold">CLINICAL TRIALS ONLY</span>
+      </div>
+      <table style="font-size:0.8rem;">
+        <tr><td><strong>Strengths:</strong></td><td>Gold standard for FDA-validated statistical analysis; 21 CFR Part 11 compliance; PROC mixed models, survival analysis, SAS Drug Safety; trusted by FDA reviewers</td></tr>
+        <tr><td><strong>Best for:</strong></td><td>Phase III clinical trial statistical analysis, pharmacovigilance, regulatory submission packages</td></tr>
+        <tr><td><strong>Limitations:</strong></td><td>Very expensive licensing; not suited for big data volumes (struggles past few TB natively); limited cloud-native architecture</td></tr>
+        <tr><td><strong>Decision:</strong></td><td>Keep SAS for regulatory/trial work. Don't run main data platform on SAS.</td></tr>
+      </table>
+    </div>
+    <div class="vendor-card vendor-skip">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:1rem;">🌐 Google BigQuery + Vertex AI</strong>
+        <span class="badge-pill badge-red">NOT RECOMMENDED</span>
+      </div>
+      <table style="font-size:0.8rem;">
+        <tr><td><strong>Strengths:</strong></td><td>Best SQL query engine at scale; BQML for in-database ML; very cheap storage; strong for public datasets</td></tr>
+        <tr><td><strong>Limitations:</strong></td><td>Weaker healthcare compliance coverage; limited FHIR native; smaller ISV healthcare ecosystem; no Azure AD alignment; PIPL/China support weak</td></tr>
+        <tr><td><strong>Decision:</strong></td><td>Not aligned with NewLife's 90-country compliance requirements. Excellent for non-healthcare analytics but wrong fit here.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">⚖️ Vendor Decision Matrix</div>
+    <table>
+      <tr><th>Criterion</th><th class="th-gold">Weight</th><th>Azure Stack</th><th>Snowflake</th><th>SAS Viya</th><th>GCP</th></tr>
+      <tr><td><strong>Healthcare compliance (HIPAA/GDPR)</strong></td><td>25%</td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-a">4 🟡</span></td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-a">3 🟡</span></td></tr>
+      <tr><td><strong>FHIR / healthcare data standards</strong></td><td>20%</td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-r">2 🔴</span></td><td><span class="rag-a">3 🟡</span></td><td><span class="rag-a">3 🟡</span></td></tr>
+      <tr><td><strong>ML/AI capability</strong></td><td>20%</td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-a">3 🟡</span></td><td><span class="rag-a">4 🟡</span></td><td><span class="rag-g">5 ✅</span></td></tr>
+      <tr><td><strong>Real-time streaming</strong></td><td>15%</td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-r">2 🔴</span></td><td><span class="rag-r">2 🔴</span></td><td><span class="rag-g">5 ✅</span></td></tr>
+      <tr><td><strong>Multi-region / data residency</strong></td><td>10%</td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-a">4 🟡</span></td><td><span class="rag-a">3 🟡</span></td><td><span class="rag-a">3 🟡</span></td></tr>
+      <tr><td><strong>SQL analytics performance</strong></td><td>5%</td><td><span class="rag-a">4 🟡</span></td><td><span class="rag-g">5 ✅</span></td><td><span class="rag-a">4 🟡</span></td><td><span class="rag-g">5 ✅</span></td></tr>
+      <tr><td><strong>Total Cost of Ownership</strong></td><td>5%</td><td><span class="rag-a">3 🟡</span></td><td><span class="rag-g">4 ✅</span></td><td><span class="rag-r">2 🔴</span></td><td><span class="rag-g">4 ✅</span></td></tr>
+      <tr style="background:#E8EAFF;"><td><strong>WEIGHTED SCORE</strong></td><td><strong>100%</strong></td><td><strong><span class="rag-g">4.8 ✅</span></strong></td><td><strong><span class="rag-a">3.0 🟡</span></strong></td><td><strong><span class="rag-a">3.3 🟡</span></strong></td><td><strong><span class="rag-a">3.7 🟡</span></strong></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== Q7: RESPONSIBLE AI ===== -->
+<div id="q7" class="content">
+  <span class="q-label">QUESTION 7</span>
+  <h2>Responsible AI &amp; Model Governance in Healthcare</h2>
+  <p>How would you govern AI in NewLife Hospital to ensure fairness, safety, explainability, and regulatory compliance?</p>
+
+  <div class="answer-key"><strong>✅ Key Principle:</strong> In healthcare, a wrong AI prediction can kill someone. Responsible AI is not optional — it's a clinical safety requirement. Every model must be explainable to a clinician, tested for bias across demographic groups, and approved through the same governance path as a medical device.</div>
+
+  <div class="card card-indigo">
+    <div class="card-header">⚖️ Responsible AI Framework — 6 Pillars</div>
+    <div class="grid-3">
+      <div style="background:#F0F2FF; border-radius:8px; padding:14px; border-left:4px solid var(--indigo);">
+        <h4 style="color:var(--indigo);">1. Fairness</h4>
+        <p style="font-size:0.81rem;"><strong>Problem:</strong> Sepsis model trained on US data may underperform on Asian or African patient cohorts. <strong>Solution:</strong> Stratified performance metrics by age, gender, ethnicity, language. Require AUROC within ±5% across demographic groups before deployment. Azure Responsible AI dashboard automates this analysis.</p>
+      </div>
+      <div style="background:#E0F2F1; border-radius:8px; padding:14px; border-left:4px solid var(--teal);">
+        <h4 style="color:var(--teal);">2. Explainability</h4>
+        <p style="font-size:0.81rem;"><strong>Requirement:</strong> Physician must understand WHY the model flagged a patient. <strong>Solution:</strong> SHAP (SHapley Additive exPlanations) values shown per prediction. "Sepsis risk 78% — driven by: RR=28 (+15 pts), Lactate=4.2 (+12 pts), WBC=18 (+8 pts)". Clinician can validate or dismiss with one tap.</p>
+      </div>
+      <div style="background:#EDE0F5; border-radius:8px; padding:14px; border-left:4px solid var(--purple);">
+        <h4 style="color:var(--purple);">3. Safety</h4>
+        <p style="font-size:0.81rem;"><strong>Rule:</strong> No fully automated clinical decisions. Human-in-the-loop for every patient-facing prediction. <strong>Implementation:</strong> Model output is an "advisory alert" — physician must click Accept/Dismiss. GDPR Art.22 compliance. Override rates tracked — high override rate triggers model review.</p>
+      </div>
+      <div style="background:#FEF9E7; border-radius:8px; padding:14px; border-left:4px solid var(--gold);">
+        <h4 style="color:#A0742A;">4. Privacy</h4>
+        <p style="font-size:0.81rem;"><strong>Training data:</strong> De-identified via Safe Harbor before any model training. <strong>Inference:</strong> PHI never sent to external AI APIs. Azure OpenAI called only on de-ID text. Federated learning explored for cross-hospital training without centralising PHI.</p>
+      </div>
+      <div style="background:#E0F7FA; border-radius:8px; padding:14px; border-left:4px solid var(--cyan);">
+        <h4 style="color:#007A8C;">5. Transparency</h4>
+        <p style="font-size:0.81rem;"><strong>Model Card:</strong> Every deployed model has a published Model Card (performance, training data, limitations, known biases). <strong>Audit Trail:</strong> Every prediction logged with model version, input features, score, who acted on it, outcome. Retained 7 years (HIPAA). Discoverable in litigation.</p>
+      </div>
+      <div style="background:#EAFAF1; border-radius:8px; padding:14px; border-left:4px solid var(--green);">
+        <h4 style="color:var(--green);">6. Accountability</h4>
+        <p style="font-size:0.81rem;"><strong>Ownership:</strong> Every model has a named Clinical Owner (physician) + Technical Owner (data scientist). <strong>Governance:</strong> Clinical AI Committee meets quarterly — reviews model performance, bias reports, adverse events linked to AI alerts. Escalation path to CMO.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">🏛️ FDA Software as Medical Device (SaMD) Compliance</div>
+      <table>
+        <tr><th>FDA Category</th><th>Description</th><th>NewLife Examples</th><th>Requirement</th></tr>
+        <tr><td><strong>Class I (Low Risk)</strong></td><td>Does not inform clinical decision</td><td>Appointment no-show prediction, bed occupancy forecasting</td><td>General controls only</td></tr>
+        <tr><td><strong>Class II (Moderate Risk)</strong></td><td>Informs but does not drive clinical decision</td><td>Sepsis early warning (advisory), Readmission risk score</td><td>Special controls + 510(k) clearance</td></tr>
+        <tr><td><strong>Class III (High Risk)</strong></td><td>Drives clinical decision autonomously</td><td>Autonomous diagnostic imaging AI (no human review)</td><td>PMA approval — avoid for NewLife</td></tr>
+      </table>
+      <div class="callout callout-gold" style="margin-top:10px; font-size:0.8rem;"><strong>Strategy:</strong> Design all clinical AI as Class II (advisory) — human clinician makes the final decision. This avoids the PMA approval burden while still enabling high clinical value. Never deploy Class III autonomous decision-making without regulatory approval.</div>
+    </div>
+    <div class="card card-red" style="border-left:4px solid var(--red);">
+      <div class="card-header" style="color:var(--red);">🚨 AI Red Lines — Never Accept These</div>
+      <ol style="padding-left:18px; font-size:0.83rem;">
+        <li style="margin-bottom:8px;"><strong>No fully automated clinical decisions</strong> — model output is always advisory; human clicks Accept</li>
+        <li style="margin-bottom:8px;"><strong>No PHI in training data without de-ID</strong> — Safe Harbor or Expert Determination mandatory</li>
+        <li style="margin-bottom:8px;"><strong>No PHI sent to external AI APIs</strong> — Azure OpenAI called on de-ID text only; no exceptions</li>
+        <li style="margin-bottom:8px;"><strong>No model deployed without bias analysis</strong> — AUROC must be reported by demographic subgroup</li>
+        <li style="margin-bottom:8px;"><strong>No model without explainability</strong> — SHAP values mandatory for every patient-facing prediction</li>
+        <li style="margin-bottom:8px;"><strong>No model without drift monitoring</strong> — automated alert if AUROC drops &gt;5% from baseline</li>
+        <li style="margin-bottom:8px;"><strong>No model without a named Clinical Owner</strong> — "AI owns it" is not acceptable — a physician is accountable</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Q8: ROI ===== -->
+<div id="q8" class="content">
+  <span class="q-label">QUESTION 8</span>
+  <h2>ROI &amp; Value Realisation Framework</h2>
+  <p>How would you quantify and realise the business value of the AI and analytics investment for NewLife Hospital's leadership?</p>
+
+  <div class="answer-key"><strong>✅ Framework:</strong> Start with the highest-value, lowest-risk use cases. Show early wins in Year 1 (operational dashboards, sepsis alerting) before investing in complex AI (imaging AI, NLP). ROI is measured in clinical outcomes (lives saved, readmissions avoided) AND financial metrics (cost avoided, revenue protected).</div>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="metric-tile"><div class="num">$18M</div><div class="label">Annual cost of preventable readmissions (NewLife est.)</div></div>
+    <div class="metric-tile metric-purple"><div class="num">25%</div><div class="label">Sepsis mortality reduction with early warning AI</div></div>
+    <div class="metric-tile metric-teal"><div class="num">40%</div><div class="label">Coder productivity gain with ICD-10 AI assist</div></div>
+    <div class="metric-tile metric-cyan"><div class="num">30min</div><div class="label">Per-physician daily time saved via dictation AI</div></div>
+  </div>
+
+  <div class="card card-indigo">
+    <div class="card-header">📅 Value Realisation Roadmap — 3-Year Horizon</div>
+    <table>
+      <tr><th>Horizon</th><th>Initiatives</th><th>Investment</th><th>Expected ROI</th><th>Key Metric</th></tr>
+      <tr><td><strong>Year 1 (Quick Wins)</strong></td><td>Operational dashboards (Power BI), Sepsis early warning, Physician dictation AI, ICD-10 coding assist</td><td>$2M</td><td><span class="rag-g">3:1 — $6M value</span></td><td>Readmission rate ↓8%, Coder productivity ↑40%</td></tr>
+      <tr><td><strong>Year 2 (Scale)</strong></td><td>Readmission risk model, Drug interaction AI, NLP for clinical notes, Population health dashboards</td><td>$4M</td><td><span class="rag-g">4:1 — $16M value</span></td><td>30-day readmissions ↓15%, Medication errors ↓20%</td></tr>
+      <tr><td><strong>Year 3 (Transform)</strong></td><td>Imaging AI (chest X-ray, CT), Genomics data platform, Federated learning across hospitals, Research data exchange</td><td>$8M</td><td><span class="rag-a">5:1 — $40M value</span></td><td>Diagnostic accuracy ↑12%, Research revenue $10M+</td></tr>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-teal">
+      <div class="card-header">💰 Value Categories — Clinical &amp; Financial</div>
+      <table>
+        <tr><th>Category</th><th>Use Case</th><th>Value Driver</th></tr>
+        <tr><td><strong>Cost Avoidance</strong></td><td>Readmission reduction</td><td>$18M × 15% reduction = $2.7M/yr</td></tr>
+        <tr><td><strong>Cost Avoidance</strong></td><td>Sepsis early treatment</td><td>Earlier treatment = lower ICU cost — est. $1.5M/yr</td></tr>
+        <tr><td><strong>Revenue Protection</strong></td><td>Accurate ICD-10 coding</td><td>Reduces undercoding — est. $3M/yr recovered</td></tr>
+        <tr><td><strong>Productivity</strong></td><td>Physician dictation AI</td><td>30 min/day × 5,000 physicians = 75,000 hrs/yr</td></tr>
+        <tr><td><strong>Quality / Reputation</strong></td><td>Reduced HAI, medication errors</td><td>Regulatory penalty avoidance + reputation value</td></tr>
+        <tr><td><strong>Research Revenue</strong></td><td>De-ID data for pharma research</td><td>Licensing 200M de-ID patient records → $5–15M/yr</td></tr>
+      </table>
+    </div>
+    <div class="card card-purple">
+      <div class="card-header">📊 Value Measurement — KPI Dashboard</div>
+      <table>
+        <tr><th>Value Pillar</th><th>Metric</th><th>Baseline</th><th>Year 2 Target</th></tr>
+        <tr><td><strong>Clinical Quality</strong></td><td>30-day readmission rate</td><td>14%</td><td><span class="rag-g">≤12% ✅</span></td></tr>
+        <tr><td><strong>Patient Safety</strong></td><td>Sepsis in-hospital mortality</td><td>22%</td><td><span class="rag-g">≤17% ✅</span></td></tr>
+        <tr><td><strong>Operational</strong></td><td>Bed occupancy</td><td>68%</td><td><span class="rag-g">78% ✅</span></td></tr>
+        <tr><td><strong>Financial</strong></td><td>Revenue captured from correct coding</td><td>baseline</td><td><span class="rag-g">+$3M ✅</span></td></tr>
+        <tr><td><strong>Staff Efficiency</strong></td><td>Avg. clinical documentation time/encounter</td><td>45 min</td><td><span class="rag-g">30 min ✅</span></td></tr>
+        <tr><td><strong>Data Platform</strong></td><td>Data latency (vitals → FHIR API)</td><td>4 hrs</td><td><span class="rag-g">&lt;5 min ✅</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout callout-indigo">
+    <strong>💡 The Isaiah 35 Lens — Making Barren Data Generative:</strong>
+    NewLife Hospital's 200M patient records have been locked in silos — unusable, generating no value. The Day 4 intelligence layer is what makes the desert bloom. Every NLP-extracted diagnosis, every sepsis alert, every readmission prevented is a direct return on unlocking what was already there. The data existed. The architecture makes it speak.
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

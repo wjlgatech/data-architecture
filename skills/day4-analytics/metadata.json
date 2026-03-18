@@ -1,0 +1,23 @@
+{
+  "name": "day4-analytics",
+  "version": "1.0.0",
+  "description": "Expert clinical analytics and AI architect — designs big data processing, NLP pipelines for clinical text, medical imaging AI, MLOps for healthcare, real-time clinical intelligence, and responsible AI governance frameworks",
+  "author": "wjlgatech",
+  "day": 4,
+  "tags": ["analytics", "ai", "ml", "mlops", "nlp", "clinical-ai", "big-data", "unstructured-data", "medical-imaging", "real-time", "responsible-ai", "databricks", "power-bi", "healthcare"],
+  "commands": ["analyze-big-data", "design-nlp-pipeline", "build-mlops-pipeline", "design-realtime-intelligence", "responsible-ai-review"],
+  "references": [
+    "references/big-data-patterns.md",
+    "references/clinical-nlp-guide.md",
+    "references/mlops-framework.md",
+    "references/realtime-analytics.md",
+    "references/responsible-ai-healthcare.md"
+  ],
+  "knowledge_base": [
+    "../../knowledge-base/healthcare-standards.md",
+    "../../knowledge-base/cloud-platform-patterns.md",
+    "../../knowledge-base/analytics-patterns.md"
+  ],
+  "status": "active",
+  "updated_at": "2026-03-18"
+}

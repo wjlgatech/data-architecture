@@ -14,7 +14,7 @@ Unlike skill-level `references/` folders (which contain patterns specific to one
 | `regulatory-compliance.md` | Global privacy law landscape (GDPR, HIPAA, PIPL, DPDP, PDPA, LGPD) — cross-skill | day2, day3+, day4+, day5+ |
 | `data-architecture-principles.md` | The 7 core data architecture principles (from DAS curriculum) | ALL skills |
 | `cloud-platform-patterns.md` | Azure service stack, Lakehouse/DW/Lake patterns, Medallion architecture, multi-region topology, Delta Lake, serverless vs provisioned | day3, day4, day5 |
-| `analytics-patterns.md` | *(Day 4 contribution — coming)* | day4, day5 |
+| `analytics-patterns.md` | 6Vs big data framework, Lambda/Kappa/Delta architectures, Apache Spark patterns, MLOps maturity, real-time streaming patterns, clinical NLP patterns, RLS governance, Responsible AI framework, FDA SaMD classification | day4, day5 |
 | `genai-data-patterns.md` | *(Day 5 contribution — coming)* | day5 |
 
 ---
