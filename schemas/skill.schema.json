@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wjlgatech/data-architecture/schemas/skill.schema.json",
+  "title": "Data Architecture Skill Metadata",
+  "description": "Schema for validating Claude skill metadata.json files",
+  "type": "object",
+  "required": ["name", "version", "description", "author", "day", "tags", "commands"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "minLength": 3,
+      "maxLength": 60,
+      "description": "Kebab-case skill identifier, must match folder name"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version (e.g. 1.0.0)"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200,
+      "description": "One-sentence description of what this skill teaches Claude"
+    },
+    "author": {
+      "type": "string",
+      "description": "GitHub username of primary author"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Curriculum day (1-5)"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "Searchable tags for this skill"
+    },
+    "commands": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "minItems": 1,
+      "description": "List of slash command names provided by this skill"
+    },
+    "references": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Filenames of reference documents in references/ folder"
+    },
+    "requires": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other skill names this skill depends on"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "beta", "deprecated", "planned"],
+      "default": "active"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Last updated date (YYYY-MM-DD)"
+    }
+  }
+}

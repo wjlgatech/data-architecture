@@ -1,0 +1,12 @@
+{
+  "ignorePatterns": [
+    { "pattern": "^https://shields.io" },
+    { "pattern": "^https://img.shields.io" },
+    { "pattern": "^https://github.com/wjlgatech/data-architecture/actions" },
+    { "pattern": "^https://github.com/wjlgatech/data-architecture/graphs" },
+    { "pattern": "^https://github.com/wjlgatech/data-architecture/discussions" }
+  ],
+  "retryOn429": true,
+  "retryCount": 3,
+  "fallbackRetryDelay": "5s"
+}

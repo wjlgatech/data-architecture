@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewLife Hospital — Day 2: New Data Management Solution</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; }
+
+    .header {
+      background: linear-gradient(135deg, #7b2fff 0%, #4a0080 100%);
+      color: white; padding: 28px 40px;
+    }
+    .header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+    .header p { font-size: 1rem; opacity: 0.88; }
+    .header .meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px; font-size: 0.82rem; opacity: 0.8; }
+
+    .nav-tabs {
+      background: white; border-bottom: 3px solid #7b2fff;
+      display: flex; flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-tab {
+      padding: 13px 16px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+      border: none; background: none; color: #666;
+      border-bottom: 3px solid transparent; margin-bottom: -3px;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .nav-tab:hover { color: #7b2fff; background: #f8f6ff; }
+    .nav-tab.active { color: #7b2fff; border-bottom-color: #7b2fff; background: #f8f6ff; }
+
+    .content { max-width: 1120px; margin: 0 auto; padding: 32px 24px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: white; border-radius: 12px; padding: 24px;
+      margin-bottom: 20px; box-shadow: 0 2px 12px rgba(123,47,255,0.08);
+      border-left: 4px solid #7b2fff;
+    }
+    .card-alt { border-left-color: #0060cc; }
+    .card-green { border-left-color: #007a40; }
+    .card-red { border-left-color: #cc0000; }
+    .card-orange { border-left-color: #cc6600; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: #4a0080; margin-bottom: 14px; }
+
+    .section-heading {
+      font-size: 1.45rem; font-weight: 700; color: #4a0080;
+      margin-bottom: 20px; padding-bottom: 10px;
+      border-bottom: 2px solid #e8e0ff;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .q-badge {
+      background: #7b2fff; color: white; border-radius: 50%;
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+    .tag {
+      display: inline-block; padding: 2px 9px; border-radius: 20px;
+      font-size: 0.76rem; font-weight: 600; margin: 2px;
+    }
+    .tag-purple { background: #ede0ff; color: #4a0080; }
+    .tag-blue { background: #e0f0ff; color: #003580; }
+    .tag-green { background: #e0ffe8; color: #006620; }
+    .tag-red { background: #ffe0e0; color: #800000; }
+    .tag-orange { background: #fff0e0; color: #804000; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { background: #7b2fff; color: white; padding: 9px 12px; text-align: left; font-weight: 600; }
+    td { padding: 8px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+    tr:hover td { background: #f8f6ff; }
+    tr:last-child td { border-bottom: none; }
+
+    .alert { padding: 14px 16px; border-radius: 8px; margin: 14px 0; font-size: 0.88rem; line-height: 1.6; }
+    .alert-key { background: #fff8e0; border-left: 4px solid #f0a500; color: #5c3d00; }
+    .alert-info { background: #e8f4ff; border-left: 4px solid #0080ff; color: #00204d; }
+    .alert-success { background: #e8fff0; border-left: 4px solid #00a040; color: #003015; }
+    .alert-risk { background: #fff0f0; border-left: 4px solid #cc0000; color: #400000; }
+
+    .metric-card {
+      background: linear-gradient(135deg, #7b2fff, #4a0080);
+      color: white; border-radius: 10px; padding: 20px; text-align: center;
+    }
+    .metric-card .value { font-size: 2.2rem; font-weight: 700; }
+    .metric-card .label { font-size: 0.8rem; opacity: 0.9; margin-top: 4px; }
+
+    .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+    .flow-box {
+      padding: 7px 14px; border-radius: 6px;
+      font-size: 0.8rem; font-weight: 600; text-align: center;
+    }
+    .flow-box.dark { background: #7b2fff; color: white; }
+    .flow-box.light { background: #ede0ff; color: #4a0080; }
+    .flow-box.warn { background: #ff8c00; color: white; }
+    .flow-box.ok { background: #007a40; color: white; }
+    .flow-arrow { color: #7b2fff; font-size: 1.1rem; font-weight: 700; }
+
+    .domain-card {
+      border-radius: 10px; padding: 16px; color: white;
+    }
+    .domain-card h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .domain-card ul { list-style: none; font-size: 0.8rem; line-height: 1.85; opacity: 0.95; }
+
+    .lifecycle { display: flex; gap: 2px; flex-wrap: wrap; margin: 14px 0; }
+    .lc-step {
+      flex: 1; min-width: 90px; padding: 10px 6px; text-align: center;
+      font-size: 0.76rem; font-weight: 600; position: relative; border-radius: 5px;
+    }
+    .lc-step.hot { background: #ff5500; color: white; }
+    .lc-step.warm { background: #0080ff; color: white; }
+    .lc-step.cold { background: #0060aa; color: white; }
+    .lc-step.archive { background: #444; color: white; }
+    .lc-step.research { background: #7b2fff; color: white; }
+    .lc-step.purge { background: #cc0000; color: white; }
+    .lc-step.hold { background: #cc6600; color: white; }
+
+    .security-layer {
+      border: 2px solid; border-radius: 10px; padding: 18px; margin: 10px 0;
+    }
+    .security-layer.build { border-color: #0080ff; background: #e8f4ff; }
+    .security-layer.test  { border-color: #007a40; background: #e8fff0; }
+    .security-layer.deploy{ border-color: #cc6600; background: #fff8e0; }
+    .security-layer.operate{border-color: #cc0000; background: #fff0f0; }
+    .security-layer .layer-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+    .org-box {
+      text-align: center; padding: 9px 14px; border-radius: 7px;
+      font-weight: 600; font-size: 0.8rem;
+    }
+    .org-connector { width: 2px; height: 18px; background: #7b2fff; margin: 0 auto; }
+    .org-row { display: flex; justify-content: center; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+    .org-row .org-box { flex: 1; max-width: 140px; font-size: 0.74rem; }
+
+    .mono-box {
+      font-family: 'Courier New', monospace;
+      background: #1a1a2e; color: #e0d4ff;
+      border-radius: 8px; padding: 18px;
+      font-size: 0.79rem; line-height: 1.85;
+    }
+    .mono-box pre { white-space: pre-wrap; color: #e0d4ff; }
+
+    .score-pass { color: #006620; font-weight: 700; }
+    .score-warn { color: #804000; font-weight: 700; }
+    .score-fail { color: #800000; font-weight: 700; }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.4rem; }
+      .nav-tab { padding: 9px 8px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏥 NewLife Hospital — Day 2: New Data Management</h1>
+  <p>Unified Health Information System · MDM Architecture · Data Governance · Security</p>
+  <div class="meta">
+    <span>📅 Data Architect School · Day 2</span>
+    <span>🌍 300 Hospitals · 90+ Countries · 200M+ Patient Lives</span>
+    <span>🔐 HIPAA + GDPR Compliant Design</span>
+    <span>❓ 8 Architecture Questions Answered</span>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('overview', this)">🏗️ Overview</button>
+  <button class="nav-tab" onclick="showTab('q1', this)">Q1 · MDM Scope</button>
+  <button class="nav-tab" onclick="showTab('q2', this)">Q2 · MDM Architecture</button>
+  <button class="nav-tab" onclick="showTab('q3', this)">Q3 · Regulations</button>
+  <button class="nav-tab" onclick="showTab('q4', this)">Q4 · Data Quality</button>
+  <button class="nav-tab" onclick="showTab('q5', this)">Q5 · Governance</button>
+  <button class="nav-tab" onclick="showTab('q6', this)">Q6 · Lifecycle</button>
+  <button class="nav-tab" onclick="showTab('q7', this)">Q7 · Metadata</button>
+  <button class="nav-tab" onclick="showTab('q8', this)">Q8 · Security</button>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="overview" class="tab-content active">
+  <div class="section-heading">🏗️ Architecture Overview — NewLife Hospital Unified HIS</div>
+
+  <div class="alert alert-key">
+    <strong>Design Philosophy:</strong> A <strong>Federated MDM architecture</strong> with a Global Hub (de-identified golden records) and Regional Nodes (PHI-compliant local storage). This is the only pattern that simultaneously delivers "single view of patient" across 300 hospitals <em>and</em> regulatory compliance across 90+ jurisdictions.
+  </div>
+
+  <div class="grid-4" style="margin-bottom: 20px;">
+    <div class="metric-card"><div class="value">300</div><div class="label">Hospitals Globally</div></div>
+    <div class="metric-card"><div class="value">90+</div><div class="label">Regulatory Jurisdictions</div></div>
+    <div class="metric-card"><div class="value">200M+</div><div class="label">Patient Lives</div></div>
+    <div class="metric-card"><div class="value">3,000+</div><div class="label">Pharmacy Outlets</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🎯 Business Drivers → Architecture Decisions</div>
+      <table>
+        <tr><th>Business Need</th><th>Architecture Response</th></tr>
+        <tr><td>Patient data accessible across all facilities globally</td><td>Federated MDM + Enterprise Master Patient Index (MPI)</td></tr>
+        <tr><td>HIPAA + GDPR + 90+ local regulations</td><td>Regional data vaults, consent-by-attribute, data residency routing</td></tr>
+        <tr><td>Physician access 24/7</td><td>Active-active regional nodes, FHIR R4 APIs, &lt;200ms SLA</td></tr>
+        <tr><td>Robust, high quality, secure HIS</td><td>DQ framework + Zero Trust security architecture</td></tr>
+        <tr><td>Expanding to new locations continuously</td><td>Federated architecture — new hospitals plug in as spokes</td></tr>
+        <tr><td>Integration across 300 disparate EHR systems</td><td>HL7 FHIR as integration standard; MDM as golden record hub</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">🏛️ Architecture Pillars — Decision Summary</div>
+      <table>
+        <tr><th>Pillar</th><th>Decision</th></tr>
+        <tr><td>MDM Architecture</td><td>Federated Hub-and-Spoke</td></tr>
+        <tr><td>MDM Domains</td><td>Patient MPI, Provider, Facility, Drug, Reference Codes</td></tr>
+        <tr><td>Regulatory</td><td>Regional data residency + consent-by-attribute + GDPR erasure</td></tr>
+        <tr><td>Data Quality</td><td>Profile → Rules → Cleanse → Monitor; ≥99% threshold clinical</td></tr>
+        <tr><td>Governance</td><td>EGC → DGC → Domain Owners → Stewards (global + regional)</td></tr>
+        <tr><td>Lifecycle</td><td>Hot/Warm/Cold tiered, metadata-driven automated policy engine</td></tr>
+        <tr><td>Security</td><td>Zero Trust + field-level PHI encryption + SIEM/DLP + DevSecOps</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📐 High-Level Federated MDM Architecture</div>
+    <div class="mono-box"><pre>
+┌────────────────────────────────────────────────────────────────────────────────┐
+│                          GLOBAL MDM HUB  (no PHI)                             │
+│                                                                                │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────────────────────┐  │
+│  │  Patient MPI    │  │   Drug Master   │  │  Medical Reference Codes     │  │
+│  │ (pseudonymized  │  │  NDC / ATC /    │  │  ICD-10 · LOINC · SNOMED     │  │
+│  │  keys only)     │  │  RxNorm codes   │  │  CPT · HCPCS · ISO codes     │  │
+│  └─────────────────┘  └─────────────────┘  └──────────────────────────────┘  │
+│  ┌─────────────────┐  ┌─────────────────┐                                     │
+│  │  Physician /    │  │  Facility /     │                                     │
+│  │  Provider Mast. │  │  Hospital Mast. │                                     │
+│  └─────────────────┘  └─────────────────┘                                     │
+└───────────────────────────────┬────────────────────────────────────────────────┘
+                                │  Sync: non-PHI core attributes only
+              ┌─────────────────┼──────────────────┬──────────────────┐
+              ▼                 ▼                  ▼                  ▼
+    ┌──────────────────┐ ┌─────────────┐  ┌──────────────┐  ┌──────────────┐
+    │  EU REGIONAL     │ │ US REGIONAL │  │ APAC REGIONAL│  │ MEA/LATAM    │
+    │  NODE            │ │ NODE        │  │ NODE         │  │ NODE         │
+    │  GDPR compliant  │ │ HIPAA zone  │  │ PIPL / PDPA  │  │ Local regs   │
+    │  Full PHI in EU  │ │ Full PHI US │  │ Full PHI     │  │ Full PHI     │
+    │  Consent DB      │ │ BAA managed │  │ Local consent│  │ Local consent│
+    └────────┬─────────┘ └──────┬──────┘  └──────┬───────┘  └──────┬───────┘
+             │                  │                 │                  │
+       ┌─────┴────┐       ┌─────┴────┐      ┌────┴─────┐     ┌────┴─────┐
+       │Hospital  │  ...  │Hospital  │  ... │Hospital  │ ... │Hospital  │
+       │EHR / MIS │       │EHR / MIS │      │EHR / MIS │     │EHR / MIS │
+       └──────────┘       └──────────┘      └──────────┘     └──────────┘
+    </pre></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ Key Architecture Decisions (ADR Summary)</div>
+    <table>
+      <tr><th>Decision</th><th>Choice Made</th><th>Rationale</th></tr>
+      <tr><td>MDM Style</td><td>Federated Hub-and-Spoke</td><td>Balances global patient identity with local PHI compliance</td></tr>
+      <tr><td>Patient Identity</td><td>Enterprise MPI with probabilistic matching</td><td>One patient may visit 50 facilities; continuity of care requires a single ID</td></tr>
+      <tr><td>PHI Storage</td><td>Regional nodes; pseudonymized keys in global hub</td><td>GDPR Art. 44 and HIPAA data residency — PHI cannot leave jurisdiction</td></tr>
+      <tr><td>Consent Model</td><td>Attribute-level, temporal, versioned</td><td>GDPR requires specific, withdrawable, auditable consent per purpose</td></tr>
+      <tr><td>Security Model</td><td>Zero Trust + field-level encryption</td><td>Healthcare = top target for breaches; $10.9M avg cost per breach (IBM 2024)</td></tr>
+      <tr><td>Data Lifecycle</td><td>Metadata-driven automated policy enforcement</td><td>200M+ records — manual management is impossible at this scale</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q1: MDM SCOPE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q1" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q1</span> What hospital data should be part of MDM?</div>
+
+  <div class="alert alert-key">
+    <strong>The test:</strong> MDM covers <em>reference / master data</em> — the "nouns" of the hospital that stay relatively stable and are shared across many systems. NOT transactional data (the "verbs" — individual visits, prescriptions, test results). Ask: "If this record changed, how many downstream systems care?" If the answer is many — it belongs in MDM.
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-green">
+      <div class="card-title">✅ IN MDM — Hospital "Golden Records"</div>
+      <table>
+        <tr><th>Domain</th><th>MDM Entity</th><th>Why MDM?</th></tr>
+        <tr><td><span class="tag tag-purple">Party</span></td><td><strong>Patient Master (MPI)</strong></td><td>Same patient across 300 hospitals globally</td></tr>
+        <tr><td><span class="tag tag-purple">Party</span></td><td><strong>Physician / Clinician Master</strong></td><td>Licensing, credentials, prescribing authority</td></tr>
+        <tr><td><span class="tag tag-purple">Party</span></td><td><strong>Employee Master</strong></td><td>HR, access control, training compliance</td></tr>
+        <tr><td><span class="tag tag-purple">Party</span></td><td><strong>Insurance Provider Master</strong></td><td>Billing validation, coverage lookup</td></tr>
+        <tr><td><span class="tag tag-blue">Places</span></td><td><strong>Hospital / Facility Master</strong></td><td>Referrals, transfers, capacity planning, 300 sites</td></tr>
+        <tr><td><span class="tag tag-blue">Places</span></td><td><strong>Department / Ward / ICU Master</strong></td><td>Resource allocation, bed management</td></tr>
+        <tr><td><span class="tag tag-blue">Places</span></td><td><strong>Pharmacy Outlet Master</strong></td><td>3,000+ outlets; drug dispensing compliance</td></tr>
+        <tr><td><span class="tag tag-green">Things</span></td><td><strong>Drug / Medication Master</strong></td><td>NDC codes, dosing safety, formulary mgmt</td></tr>
+        <tr><td><span class="tag tag-green">Things</span></td><td><strong>Medical Equipment Master</strong></td><td>Maintenance, calibration, regulatory tracking</td></tr>
+        <tr><td><span class="tag tag-green">Things</span></td><td><strong>Procedure / Service Master</strong></td><td>CPT coding, billing, clinical protocols</td></tr>
+        <tr><td><span class="tag tag-orange">Reference</span></td><td><strong>ICD-10 / ICD-11</strong></td><td>WHO global diagnosis standard</td></tr>
+        <tr><td><span class="tag tag-orange">Reference</span></td><td><strong>LOINC</strong></td><td>Lab / observation code interoperability</td></tr>
+        <tr><td><span class="tag tag-orange">Reference</span></td><td><strong>SNOMED CT</strong></td><td>Clinical term semantic interoperability</td></tr>
+        <tr><td><span class="tag tag-orange">Reference</span></td><td><strong>NDC / ATC / RxNorm</strong></td><td>Drug safety, pharmacy standards</td></tr>
+        <tr><td><span class="tag tag-orange">Reference</span></td><td><strong>ISO Country / Currency codes</strong></td><td>Global operations across 90+ countries</td></tr>
+      </table>
+    </div>
+    <div class="card card-red">
+      <div class="card-title">❌ NOT MDM — Transactional Data (Lives in Source Systems)</div>
+      <table>
+        <tr><th>Data Type</th><th>System of Record</th><th>Why NOT MDM?</th></tr>
+        <tr><td>Clinical notes / nursing documentation</td><td>EHR (Epic, Cerner)</td><td>High-frequency, narrative, unstructured — not a "golden record"</td></tr>
+        <tr><td>Lab results / diagnostic values</td><td>LIS (Lab Information System)</td><td>Transactional point-in-time measurements; high volume</td></tr>
+        <tr><td>Individual prescription orders</td><td>Pharmacy system</td><td>Transactional event data, not reference data</td></tr>
+        <tr><td>Medical imaging (DICOM files)</td><td>PACS</td><td>Binary large objects; specialized radiology store</td></tr>
+        <tr><td>Appointment / scheduling events</td><td>HMS / Scheduling</td><td>Operational transactions; high churn</td></tr>
+        <tr><td>Billing / claims transactions</td><td>RCM / Finance system</td><td>Financial events; insurance-specific</td></tr>
+        <tr><td>Vital signs time series (IoT)</td><td>Clinical monitoring / ICU</td><td>Sensor streams; time-series database territory</td></tr>
+        <tr><td>Pathology / specimen data</td><td>LIS / LIMS</td><td>Transactional lab workflow</td></tr>
+      </table>
+      <div class="alert alert-info" style="margin-top: 12px; font-size: 0.84rem;">
+        <strong>But note:</strong> MDM provides the <em>reference keys</em> (patient ID, drug code, procedure code) that anchor all these transactions. Without MDM, every transaction system invents its own keys — and patients become fragmented across systems.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏥 Four MDM Domains Applied to NewLife Hospital</div>
+    <div class="grid-2">
+      <div class="domain-card" style="background: linear-gradient(135deg, #7b2fff, #4a0080);">
+        <h3>👥 PARTY — People & Organizations</h3>
+        <ul>
+          <li>Patient (MPI — enterprise global unique ID)</li>
+          <li>Physician / Surgeon / Specialist / Resident</li>
+          <li>Nurse / Allied Health / Technician</li>
+          <li>Insurance Payer / Health Plan</li>
+          <li>Drug Supplier / Medical Device Vendor</li>
+          <li>Government / Regulatory Authority</li>
+        </ul>
+      </div>
+      <div class="domain-card" style="background: linear-gradient(135deg, #0060cc, #003a80);">
+        <h3>📍 PLACES — Facilities & Locations</h3>
+        <ul>
+          <li>Hospital / Clinic (all 300 sites)</li>
+          <li>Department / Ward / ICU / Operating Room</li>
+          <li>Pharmacy Outlet (3,000+ locations)</li>
+          <li>Diagnostic Lab / Imaging Center</li>
+          <li>Country / Region / City (ISO-3166)</li>
+          <li>Geographic coordinates (GIS)</li>
+        </ul>
+      </div>
+      <div class="domain-card" style="background: linear-gradient(135deg, #007a40, #004020);">
+        <h3>🏥 THINGS — Products & Equipment</h3>
+        <ul>
+          <li>Drug / Medication (NDC, ATC, RxNorm)</li>
+          <li>Medical Device / Equipment (UDI codes)</li>
+          <li>Clinical Procedure / CPT Code</li>
+          <li>Diagnostic Test / Lab Panel</li>
+          <li>Medical Supply / Consumable</li>
+          <li>Formulary / Treatment Protocol</li>
+        </ul>
+      </div>
+      <div class="domain-card" style="background: linear-gradient(135deg, #cc6600, #803300);">
+        <h3>📚 REFERENCE — Standards & Codes</h3>
+        <ul>
+          <li>ICD-10 / ICD-11 (diagnosis classification)</li>
+          <li>LOINC (lab observations)</li>
+          <li>SNOMED CT (clinical terminology)</li>
+          <li>CPT / HCPCS (procedures &amp; billing)</li>
+          <li>NDC / RxNorm (drug standards)</li>
+          <li>ISO country / currency / language codes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="alert alert-info" style="margin-top: 16px;">
+      <strong>💡 Most Critical Healthcare MDM Asset:</strong> The <strong>Master Patient Index (MPI)</strong> is the cornerstone of NewLife's unified HIS. One patient may have records at 50 different facilities over their lifetime. The MPI uses probabilistic matching (name, DOB, gender, address, biometrics) to assign one enterprise-wide pseudonymized ID — preventing duplicate records, medication errors, and misdiagnoses.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q2: MDM ARCHITECTURE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q2" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q2</span> Centralised or Decentralised MDM Architecture?</div>
+
+  <div class="alert alert-key">
+    <strong>Recommendation: Federated Hub-and-Spoke MDM</strong> — neither purely centralised nor purely decentralised. A hybrid that gives NewLife global patient identity <em>and</em> local regulatory compliance at the same time.
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 20px;">
+    <div class="card card-red">
+      <div class="card-title" style="color: #cc0000;">❌ Why NOT Pure Centralised</div>
+      <ul style="list-style: none; line-height: 2; font-size: 0.85rem; color: #444;">
+        <li>🌍 GDPR: EU patient data must stay in the EU</li>
+        <li>🇨🇳 China PIPL: data cannot leave China without assessment</li>
+        <li>📡 Latency: 24/7 physician access requires regional proximity</li>
+        <li>⚠️ Single point of failure = clinical safety risk</li>
+        <li>🔒 All PHI in one location = one breach = catastrophic</li>
+        <li>🏛️ Local coding systems vary by country</li>
+      </ul>
+    </div>
+    <div class="card card-orange">
+      <div class="card-title" style="color: #cc6600;">❌ Why NOT Pure Decentralised</div>
+      <ul style="list-style: none; line-height: 2; font-size: 0.85rem; color: #444;">
+        <li>👤 Cannot track a patient across facilities</li>
+        <li>💊 Drug formularies become inconsistent globally</li>
+        <li>🔤 No common patient identifier = duplicate records</li>
+        <li>🌐 Travelling patients treated as new patients</li>
+        <li>📊 No global analytics or quality reporting possible</li>
+        <li>❗ Defeats the "Unified" in Unified HIS</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <div class="card-title" style="color: #007a40;">✅ Why Federated Wins</div>
+      <ul style="list-style: none; line-height: 2; font-size: 0.85rem; color: #444;">
+        <li>🌍 Global patient identity via pseudonymized MPI</li>
+        <li>🔒 PHI stays in jurisdiction of origin</li>
+        <li>⚡ Low latency via nearby regional nodes</li>
+        <li>🛡️ No single point of failure</li>
+        <li>📈 Global analytics on de-identified data</li>
+        <li>🔌 New hospitals plug in as new spokes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 MDM Implementation Styles — Full Comparison</div>
+    <table>
+      <tr><th>Style</th><th>How it works</th><th>NewLife Fit</th><th>Key Limitation</th></tr>
+      <tr>
+        <td><strong>Registry</strong></td>
+        <td>Central index only; PHI stays in source systems; hub stores crosswalk</td>
+        <td><span class="tag tag-orange">🟡 Phase 1 MPI</span></td>
+        <td>No golden record, no DQ enforcement, no survivorship</td>
+      </tr>
+      <tr>
+        <td><strong>Consolidation</strong></td>
+        <td>Hub reads from sources to create golden record; sources unchanged</td>
+        <td><span class="tag tag-orange">🟡 Partial</span></td>
+        <td>Sources not enriched; data freshness latency</td>
+      </tr>
+      <tr>
+        <td><strong>Coexistence</strong></td>
+        <td>Golden record in hub; enriched data pushed back to source systems</td>
+        <td><span class="tag tag-green">🟢 Drug/Facility master</span></td>
+        <td>Bi-directional sync complexity</td>
+      </tr>
+      <tr>
+        <td><strong>Centralised</strong></td>
+        <td>All master data in one hub; all sources write to hub</td>
+        <td><span class="tag tag-red">🔴 Cannot comply at scale</span></td>
+        <td>Data residency violations; single point of failure; latency</td>
+      </tr>
+      <tr>
+        <td><strong>Federated ✅ Chosen</strong></td>
+        <td>Global hub for identity + reference; regional nodes for PHI; sync non-PHI attributes</td>
+        <td><span class="tag tag-green">🟢 Best fit for 90+ country chain</span></td>
+        <td>Higher complexity; requires synchronisation protocol; more infrastructure cost</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏗️ What Lives Where — Federated MDM</div>
+    <div class="grid-3">
+      <div style="background: #7b2fff; color: white; border-radius: 10px; padding: 18px;">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px;">🌐 Global MDM Hub</h3>
+        <p style="font-size: 0.78rem; opacity: 0.85; margin-bottom: 8px; font-style: italic;">De-identified / pseudonymized only — no PHI</p>
+        <ul style="list-style: none; font-size: 0.8rem; line-height: 1.9; opacity: 0.95;">
+          <li>✦ Patient MPI (pseudonymized enterprise ID)</li>
+          <li>✦ Physician credential &amp; license master</li>
+          <li>✦ Facility master (all 300 hospitals + 3,000 pharmacies)</li>
+          <li>✦ Drug master (NDC, ATC, RxNorm)</li>
+          <li>✦ ICD-10/11, LOINC, SNOMED, CPT</li>
+          <li>✦ Global reference codes (ISO country/currency)</li>
+          <li>✦ Insurance payer master (non-financial)</li>
+        </ul>
+      </div>
+      <div style="background: #0060cc; color: white; border-radius: 10px; padding: 18px;">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px;">🌍 Regional Nodes (EU / US / APAC / MEA)</h3>
+        <p style="font-size: 0.78rem; opacity: 0.85; margin-bottom: 8px; font-style: italic;">Full PHI — jurisdiction-compliant</p>
+        <ul style="list-style: none; font-size: 0.8rem; line-height: 1.9; opacity: 0.95;">
+          <li>✦ Full patient golden record (all PHI)</li>
+          <li>✦ Consent management database</li>
+          <li>✦ Local drug regulatory codes (EU EMA, US FDA)</li>
+          <li>✦ Regional provider licensing &amp; credentials</li>
+          <li>✦ Country-specific address formats</li>
+          <li>✦ Local retention policy enforcement</li>
+          <li>✦ Regional DQ rules &amp; monitoring</li>
+        </ul>
+      </div>
+      <div style="background: #444; color: white; border-radius: 10px; padding: 18px;">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px;">🏥 Local Hospital Spokes</h3>
+        <p style="font-size: 0.78rem; opacity: 0.85; margin-bottom: 8px; font-style: italic;">Source systems — transactional</p>
+        <ul style="list-style: none; font-size: 0.8rem; line-height: 1.9; opacity: 0.95;">
+          <li>✦ EHR (Epic, Cerner, local systems)</li>
+          <li>✦ LIS (Laboratory Information System)</li>
+          <li>✦ PACS (Medical Imaging / Radiology)</li>
+          <li>✦ Pharmacy dispensing system</li>
+          <li>✦ HR / Workforce management</li>
+          <li>✦ Finance / Revenue Cycle Management</li>
+        </ul>
+      </div>
+    </div>
+    <div class="alert alert-success" style="margin-top: 14px;">
+      <strong>Sync Protocol:</strong> Regional nodes push <em>non-PHI</em> core attributes (pseudonymized ID, hashed demographic profile, facility history, code mappings) to the Global Hub. Global Hub distributes reference data updates (new ICD-11 codes, drug additions, physician license changes) to all regional nodes. PHI <strong>never</strong> leaves the regional boundary.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q3: REGULATIONS -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q3" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q3</span> Country-Specific Regulatory Compliance</div>
+
+  <div class="alert alert-risk">
+    <strong>⚠️ The #1 Risk:</strong> With 90+ countries, a single compliance violation — GDPR fines up to €20M or 4% of global annual revenue — could be catastrophic. Architecture must treat compliance as a <em>first-class design constraint</em>, not an afterthought bolted on post-build.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌐 Major Regulatory Regimes — NewLife's Compliance Landscape</div>
+    <table>
+      <tr><th>Regulation</th><th>Region</th><th>Key Requirements</th><th>Architecture Response</th></tr>
+      <tr>
+        <td><strong>GDPR</strong></td><td>EU / EEA</td>
+        <td>Data residency in EU; right to erasure; purpose-limited consent; 72-hr breach notification to DPA</td>
+        <td>EU Regional Node (Frankfurt/Paris); attribute-level consent DB; pseudonymization; logical delete workflow; DPO appointment</td>
+      </tr>
+      <tr>
+        <td><strong>HIPAA</strong></td><td>USA</td>
+        <td>PHI protection; Business Associate Agreements (BAA); 60-day breach notification; 18-field de-identification standard</td>
+        <td>US Regional Node; BAA registry; Safe Harbor de-ID for analytics; full audit log; HITECH Act controls</td>
+      </tr>
+      <tr>
+        <td><strong>PIPL / CSL</strong></td><td>China</td>
+        <td>Data must remain in China; government security assessment for cross-border transfer; consent required</td>
+        <td>China-specific sub-node (air-gapped from global hub for PHI); local consent management system</td>
+      </tr>
+      <tr>
+        <td><strong>DPDP Act 2023</strong></td><td>India</td>
+        <td>Consent for all processing; Data Fiduciary registration; 72-hr breach reporting to CERT-In</td>
+        <td>India regional node; consent management; Data Protection Officer designation</td>
+      </tr>
+      <tr>
+        <td><strong>PDPA</strong></td><td>Singapore / APAC</td>
+        <td>Data protection notice; consent; retention limits; access and correction rights</td>
+        <td>APAC regional node; automated retention policy; patient self-service portal for access requests</td>
+      </tr>
+      <tr>
+        <td><strong>LGPD</strong></td><td>Brazil</td>
+        <td>Similar to GDPR; local DPA (ANPD); 72-hr breach notification; DPO requirement</td>
+        <td>LATAM regional node; DPO appointment; consent audit trails in Portuguese</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📋 Consent Management Architecture</div>
+      <p style="font-size: 0.87rem; color: #444; margin-bottom: 12px;">Consent must be <strong>attribute-level</strong> (not "I consent to everything"), <strong>temporal</strong> (can be withdrawn), <strong>versioned</strong>, and <strong>auditable</strong>.</p>
+      <table>
+        <tr><th>Dimension</th><th>Implementation</th></tr>
+        <tr><td>Granularity</td><td>Per purpose: Treatment / Billing / Research / Marketing (separate flags per patient)</td></tr>
+        <tr><td>Temporality</td><td>consent_start_date + consent_expiry; auto re-consent workflow on expiry</td></tr>
+        <tr><td>Withdrawal</td><td>One-click withdrawal; cascades to all downstream systems within 24 hours</td></tr>
+        <tr><td>Audit</td><td>Immutable consent log: who consented, when, what version, what channel (app/paper/portal)</td></tr>
+        <tr><td>Multi-language</td><td>Consent forms in local language for 90+ countries; certified translation</td></tr>
+        <tr><td>Minor consent</td><td>Parental/guardian consent until legal age; jurisdiction-specific age of majority</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">🗑️ GDPR Right to Erasure — Technical Workflow</div>
+      <div class="flow">
+        <div class="flow-box light">Patient submits erasure request (portal / written)</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box dark">Consent DB: mark withdrawn</div>
+      </div>
+      <div class="flow">
+        <div class="flow-box light">Legal hold check: active litigation or regulatory hold?</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box warn">Hold active: defer + notify patient</div>
+      </div>
+      <div class="flow">
+        <div class="flow-box light">Retention check: mandatory clinical retention still active?</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box warn">Active: defer + explain legal basis</div>
+      </div>
+      <div class="flow">
+        <div class="flow-box ok">Eligible: run pseudonymize_phi(patient_id)</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box dark">Cascade to all downstream systems</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box ok">Notify patient within 30 days (Art. 12)</div>
+      </div>
+      <div class="alert alert-info" style="margin-top: 10px; font-size: 0.82rem;">
+        <strong>Clinical reality:</strong> True deletion is rarely possible — medical record retention laws require 7–30 years depending on jurisdiction. The solution: <em>pseudonymize</em> (replace PHI with unrecoverable tokens). The clinical record stays intact for patient safety; the personal link is cryptographically severed.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗺️ Data Residency by Jurisdiction — Architecture Decision</div>
+    <table>
+      <tr><th>Jurisdiction</th><th>PHI Storage Location</th><th>Cross-border Transfer</th><th>Min. Retention</th></tr>
+      <tr><td>🇪🇺 European Union</td><td>EU Regional Node (Frankfurt or Dublin)</td><td>Adequacy decision or SCC required for transfer outside EU</td><td>EU member state specific (8–30 years)</td></tr>
+      <tr><td>🇺🇸 United States</td><td>US Regional Node (Virginia + Oregon)</td><td>HIPAA BAA required for any third party; state laws vary</td><td>6 years (HIPAA); state law may require more</td></tr>
+      <tr><td>🇨🇳 China</td><td>China sub-node (air-gapped for PHI)</td><td>Government security assessment required; effectively prohibited</td><td>30 years (inpatient records)</td></tr>
+      <tr><td>🇮🇳 India</td><td>India regional node (Mumbai AZ)</td><td>Permitted with adequate safeguards; DPDP assessment</td><td>5–10 years (sector specific)</td></tr>
+      <tr><td>🇸🇬 Singapore</td><td>APAC Regional Node (Singapore)</td><td>PDPA transfer restriction exception provisions apply</td><td>2 years minimum; clinical varies</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q4: DATA QUALITY -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q4" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q4</span> Data Quality Framework</div>
+
+  <div class="alert alert-risk">
+    <strong>⚠️ Stakes are exponentially higher in healthcare:</strong> A duplicate patient record, a wrong drug code, or a missing allergy field is not a business inconvenience — it can kill a patient. NewLife must hold clinical data to near-perfect DQ standards, not the typical 95% commercial threshold.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 DQ Approach: Profile → Rules → Cleanse → Monitor → Measure → Remediate</div>
+    <div class="flow">
+      <div class="flow-box light">1. Profile<br><small>Baseline quality</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box dark">2. Define Rules<br><small>Business standards</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box light">3. Cleanse<br><small>Auto + steward fix</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box dark">4. Monitor<br><small>Continuous checks</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box light">5. Score<br><small>DQ scorecard</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box warn">6. Remediate<br><small>Issue workflow</small></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📊 DQ Dimensions — Applied to Healthcare Master Data</div>
+      <table>
+        <tr><th>Dimension</th><th>Healthcare Example</th><th>Threshold</th></tr>
+        <tr><td><strong>Completeness</strong></td><td>Patient DOB, allergies, blood type present</td><td>≥99% critical fields</td></tr>
+        <tr><td><strong>Accuracy</strong></td><td>Drug NDC code matches FDA NDC Directory</td><td>100% drug codes</td></tr>
+        <tr><td><strong>Consistency</strong></td><td>Same DOB in EHR, billing, lab systems</td><td>≥99.5% cross-system</td></tr>
+        <tr><td><strong>Timeliness</strong></td><td>Allergy update reflected within 4 hours across facilities</td><td>&lt;4 hrs clinical data</td></tr>
+        <tr><td><strong>Uniqueness</strong></td><td>One MPI record per patient — no duplicates</td><td>&lt;0.1% duplicate rate</td></tr>
+        <tr><td><strong>Validity</strong></td><td>ICD-10 codes exist in current WHO code set</td><td>100% clinical codes</td></tr>
+        <tr><td><strong>Conformity</strong></td><td>Phone: E.164 format; Dates: ISO 8601; Country: ISO-3166</td><td>≥98% conformance</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">📏 MPI Matching Rules — The Core DQ Challenge</div>
+      <p style="font-size: 0.87rem; color: #444; margin-bottom: 12px;">When a patient registers at Hospital #247 in Singapore, the MDM must determine: is this a new patient or someone we know from Tokyo? Probabilistic matching:</p>
+      <table>
+        <tr><th>Match Score</th><th>Action</th><th>Example</th></tr>
+        <tr><td>&gt; 0.92</td><td><span class="tag tag-green">Auto-merge</span> → same patient</td><td>Same name, DOB, gender, passport number match</td></tr>
+        <tr><td>0.75 – 0.92</td><td><span class="tag tag-orange">Steward review</span> queue</td><td>Name matches, DOB differs slightly (OCR error?)</td></tr>
+        <tr><td>&lt; 0.75</td><td><span class="tag tag-blue">New patient</span> record created</td><td>Different name, DOB, address — likely new person</td></tr>
+      </table>
+      <div class="alert alert-info" style="margin-top: 12px; font-size: 0.83rem;">
+        <strong>Matching attributes (weighted):</strong> Family name (25%) + Given name (20%) + DOB (20%) + Gender (10%) + National ID/Passport (15%) + Address (10%). Phonetic matching (Soundex/Metaphone) handles transliteration issues across 90+ countries.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛠️ DQ Rules by MDM Domain</div>
+    <table>
+      <tr><th>Domain</th><th>Rule Category</th><th>Sample Rules</th></tr>
+      <tr>
+        <td><strong>Patient Master</strong></td>
+        <td>Identity validation</td>
+        <td>DOB must be in past and &lt;130 years ago; Gender from controlled vocabulary; name cannot be blank</td>
+      </tr>
+      <tr>
+        <td><strong>Patient Master</strong></td>
+        <td>Allergy safety</td>
+        <td>Allergy entries cannot be deleted — only inactivated; reaction type from WHO SNOMED vocab</td>
+      </tr>
+      <tr>
+        <td><strong>Drug Master</strong></td>
+        <td>Code validity</td>
+        <td>NDC must exist in FDA NDC Directory; ATC code must be in WHO ATC; all codes must have active status</td>
+      </tr>
+      <tr>
+        <td><strong>Physician Master</strong></td>
+        <td>License compliance</td>
+        <td>Active license required before prescribing access; license expiry must be future date or workflow triggered</td>
+      </tr>
+      <tr>
+        <td><strong>Reference (ICD/LOINC)</strong></td>
+        <td>Currency</td>
+        <td>ICD-10 codes auto-validated against WHO quarterly releases; deprecated codes flagged with replacement mapping</td>
+      </tr>
+      <tr>
+        <td><strong>Facility Master</strong></td>
+        <td>Completeness</td>
+        <td>Every facility must have: address, country code, regulatory accreditation number, capacity fields, timezone</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📈 DQ Scorecard — Sample Dashboard (Monthly Review)</div>
+    <table>
+      <tr><th>MDM Entity</th><th>Completeness</th><th>Accuracy</th><th>Uniqueness</th><th>Timeliness</th><th>Overall</th><th>Status</th></tr>
+      <tr>
+        <td><strong>Patient Master (MPI)</strong></td>
+        <td>98.7%</td><td>99.2%</td><td>99.94%</td><td>✅ &lt;1hr</td>
+        <td class="score-pass">99.2%</td>
+        <td><span class="tag tag-green">🟢 PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>Physician Master</strong></td>
+        <td>96.3%</td><td>98.8%</td><td>99.9%</td><td>✅ &lt;4hr</td>
+        <td class="score-pass">97.5%</td>
+        <td><span class="tag tag-green">🟢 PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>Drug Master</strong></td>
+        <td>99.8%</td><td>99.9%</td><td>100%</td><td>✅ &lt;24hr</td>
+        <td class="score-pass">99.9%</td>
+        <td><span class="tag tag-green">🟢 PASS</span></td>
+      </tr>
+      <tr>
+        <td><strong>Facility Master</strong></td>
+        <td>94.1%</td><td>97.5%</td><td>100%</td><td>⚠️ &lt;48hr</td>
+        <td class="score-warn">95.8%</td>
+        <td><span class="tag tag-orange">🟡 WATCH</span></td>
+      </tr>
+      <tr>
+        <td><strong>Insurance Provider</strong></td>
+        <td>89.4%</td><td>93.2%</td><td>99.7%</td><td>❌ &gt;48hr</td>
+        <td class="score-fail">91.3%</td>
+        <td><span class="tag tag-red">🔴 REMEDIATE</span></td>
+      </tr>
+    </table>
+    <div class="alert alert-risk" style="margin-top: 12px; font-size: 0.83rem;">
+      <strong>Remediation Trigger:</strong> Any entity scoring below 95% generates a Data Quality Incident — assigned to the domain Data Steward with a 5-business-day SLA for root cause analysis and remediation plan, escalating to the DGC if unresolved in 10 days.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q5: GOVERNANCE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q5" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q5</span> Data Security &amp; Governance</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🏛️ Data Governance Structure — NewLife Hospital</div>
+      <div style="text-align: center; padding: 8px;">
+        <div class="org-box" style="background: #7b2fff; color: white; max-width: 420px; margin: 0 auto;">
+          Executive Governance Council (EGC)<br>
+          <span style="font-size: 0.74rem; opacity: 0.9;">CEO · CMIO · CIO · Chief Legal Officer · CFO</span>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-box" style="background: #9b4fff; color: white; max-width: 420px; margin: 0 auto;">
+          Data Governance Council (DGC)<br>
+          <span style="font-size: 0.74rem; opacity: 0.9;">DGO Lead + 4 Regional Governance Leads (EU / US / APAC / MEA)</span>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-row">
+          <div class="org-box" style="background: #ede0ff; color: #4a0080;">Clinical Data Owner<br><span style="font-size: 0.7rem;">(CMIO)</span></div>
+          <div class="org-box" style="background: #ede0ff; color: #4a0080;">Pharmacy Data Owner<br><span style="font-size: 0.7rem;">(Chief Pharmacist)</span></div>
+          <div class="org-box" style="background: #ede0ff; color: #4a0080;">Finance Data Owner<br><span style="font-size: 0.7rem;">(CFO)</span></div>
+          <div class="org-box" style="background: #ede0ff; color: #4a0080;">HR Data Owner<br><span style="font-size: 0.7rem;">(CHRO)</span></div>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-row">
+          <div class="org-box" style="background: #f8f6ff; border: 1px solid #ccc; color: #333;">Clinical<br>Stewards</div>
+          <div class="org-box" style="background: #f8f6ff; border: 1px solid #ccc; color: #333;">DQ<br>Stewards</div>
+          <div class="org-box" style="background: #f8f6ff; border: 1px solid #ccc; color: #333;">MDM<br>Stewards</div>
+          <div class="org-box" style="background: #f8f6ff; border: 1px solid #ccc; color: #333;">Security &amp;<br>Compliance</div>
+        </div>
+        <div class="org-connector"></div>
+        <div class="org-box" style="background: #eee; color: #333; max-width: 420px; margin: 0 auto; font-weight: 400; font-size: 0.78rem;">
+          Hospital-Level Data Producers + Consumers<br>
+          Physicians · Nurses · Administrators · Patients · Researchers
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Core Governance Policies</div>
+      <table>
+        <tr><th>Policy Domain</th><th>Policy Decision</th></tr>
+        <tr><td><strong>Data Ownership</strong></td><td>Every MDM entity has a named Business Data Owner accountable for quality and accuracy</td></tr>
+        <tr><td><strong>Data Classification</strong></td><td>4 tiers: Public · Internal · Confidential (PHI) · Restricted (biometric / mental health)</td></tr>
+        <tr><td><strong>Access Control</strong></td><td>RBAC by role + ABAC by country/facility/data classification</td></tr>
+        <tr><td><strong>MDM Merge/Unmerge</strong></td><td>Only approved Data Stewards may merge/unmerge patient records; EGC approval for bulk operations</td></tr>
+        <tr><td><strong>DQ SLAs</strong></td><td>Patient completeness ≥99%; drug code accuracy = 100%; DQ incidents resolved within 5 days</td></tr>
+        <tr><td><strong>Data Retention</strong></td><td>7 years minimum clinical; jurisdiction overrides stored as metadata; legal hold capability</td></tr>
+        <tr><td><strong>Breach Notification</strong></td><td>Internal: 4 hours; GDPR to DPA: 72 hours; HIPAA: 60 days; Patient notification: 30 days</td></tr>
+        <tr><td><strong>Third Party Access</strong></td><td>BAA required (US); DPA required (EU); contractual DQ and security standards for all vendors</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔐 Access Control Matrix — RBAC + ABAC</div>
+    <table>
+      <tr>
+        <th>Role</th>
+        <th>Patient Demographics</th>
+        <th>Clinical Records</th>
+        <th>Billing / Finance</th>
+        <th>Analytics (De-ID)</th>
+        <th>MDM Admin</th>
+      </tr>
+      <tr>
+        <td><strong>Attending Physician</strong></td>
+        <td>✅ Full (assigned patients)</td>
+        <td>✅ Full (assigned patients)</td>
+        <td>❌ None</td>
+        <td>✅ Read</td>
+        <td>❌ None</td>
+      </tr>
+      <tr>
+        <td><strong>Nurse / Allied Health</strong></td>
+        <td>✅ Full (assigned ward)</td>
+        <td>✅ Treatment plan only</td>
+        <td>❌ None</td>
+        <td>❌ None</td>
+        <td>❌ None</td>
+      </tr>
+      <tr>
+        <td><strong>Hospital Administrator</strong></td>
+        <td>✅ Basic demographics</td>
+        <td>❌ None</td>
+        <td>✅ Full</td>
+        <td>✅ Operational KPIs</td>
+        <td>❌ None</td>
+      </tr>
+      <tr>
+        <td><strong>Data Steward</strong></td>
+        <td>✅ Full (governance tasks)</td>
+        <td>🔍 Metadata only</td>
+        <td>❌ None</td>
+        <td>✅ Full</td>
+        <td>✅ Merge / DQ workflows</td>
+      </tr>
+      <tr>
+        <td><strong>Research Analyst</strong></td>
+        <td>❌ None</td>
+        <td>✅ De-identified only</td>
+        <td>❌ None</td>
+        <td>✅ Full (de-ID)</td>
+        <td>❌ None</td>
+      </tr>
+      <tr>
+        <td><strong>Patient (Self-Service)</strong></td>
+        <td>✅ Own data only</td>
+        <td>✅ Own records (read only)</td>
+        <td>✅ Own billing</td>
+        <td>❌ None</td>
+        <td>❌ None (consent management only)</td>
+      </tr>
+      <tr>
+        <td><strong>Break-Glass Emergency</strong></td>
+        <td>✅ Any patient</td>
+        <td>✅ Any patient</td>
+        <td>❌ None</td>
+        <td>❌ None</td>
+        <td>❌ None</td>
+      </tr>
+    </table>
+    <div class="alert alert-info" style="margin-top: 12px; font-size: 0.83rem;">
+      <strong>Break-Glass Access:</strong> Any physician can access any patient in an emergency. The access is automatically logged, flagged for next-day review by the DGC, and the patient is notified. Clinical safety trumps normal access controls — but accountability remains via the audit trail.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 RACI — Governance Key Activities</div>
+    <table>
+      <tr><th>Activity</th><th>EGC</th><th>DGC</th><th>Data Owner</th><th>Data Steward</th><th>IT/Architecture</th></tr>
+      <tr><td>Define data governance policies</td><td>A</td><td>R</td><td>C</td><td>C</td><td>I</td></tr>
+      <tr><td>Approve MDM patient record merge</td><td>I</td><td>A</td><td>C</td><td>R</td><td>I</td></tr>
+      <tr><td>Define DQ rules for clinical data</td><td>I</td><td>A</td><td>R</td><td>R</td><td>C</td></tr>
+      <tr><td>Respond to GDPR erasure request</td><td>I</td><td>A</td><td>C</td><td>R</td><td>R</td></tr>
+      <tr><td>Data breach notification</td><td>A</td><td>R</td><td>I</td><td>I</td><td>R</td></tr>
+      <tr><td>Onboard new hospital to MDM</td><td>I</td><td>A</td><td>C</td><td>R</td><td>R</td></tr>
+      <tr><td>Monthly DQ scorecard review</td><td>I</td><td>A</td><td>R</td><td>R</td><td>I</td></tr>
+    </table>
+    <p style="font-size: 0.78rem; color: #888; margin-top: 8px;">R = Responsible · A = Accountable · C = Consulted · I = Informed</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q6: LIFECYCLE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q6" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q6</span> Data Lifecycle Management &amp; MIS Design Impact</div>
+
+  <div class="alert alert-key">
+    <strong>Healthcare data lifecycle is not "create and delete."</strong> Medical records must be retained 7–30+ years depending on jurisdiction and record type (oncology, mental health, paediatric records often indefinitely). Lifecycle management directly drives storage architecture, access performance, cost, and compliance posture.
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 Patient Data Lifecycle — 7 Stages</div>
+    <div class="lifecycle">
+      <div class="lc-step hot">1. Create<br><small>Registration / EHR intake</small></div>
+      <div class="lc-step warm">2. Enrich<br><small>MPI match, dedup, DQ</small></div>
+      <div class="lc-step hot">3. Active Use<br><small>Clinical care, 24/7</small></div>
+      <div class="lc-step cold">4. Inactive<br><small>Post-discharge</small></div>
+      <div class="lc-step archive">5. Archive<br><small>Long-term retention</small></div>
+      <div class="lc-step research">6. Pseudonymize<br><small>Research / analytics pool</small></div>
+      <div class="lc-step purge">7. Purge / Erase<br><small>GDPR / expiry</small></div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+      <span style="background: #ff5500; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">🔥 Hot = Active clinical</span>
+      <span style="background: #0080ff; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">🔵 Warm = Recent 90d–2yr</span>
+      <span style="background: #0060aa; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">❄️ Cold = 2–7yr</span>
+      <span style="background: #444; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">🧊 Archive = 7yr+</span>
+      <span style="background: #7b2fff; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">💜 Research pool</span>
+      <span style="background: #cc0000; color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600;">🔴 Purge / Erase</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏗️ Lifecycle → MIS Design Requirements (Tiered Storage)</div>
+    <table>
+      <tr><th>Lifecycle Stage</th><th>Duration</th><th>MIS Design Requirement</th><th>Storage Tier</th><th>Access SLA</th></tr>
+      <tr>
+        <td><strong>Active Clinical</strong></td><td>0–90 days</td>
+        <td>Real-time EHR access; HL7 FHIR R4 API; 99.99% availability; physician 24/7 access guaranteed</td>
+        <td>🔥 Hot (NVMe SSD + in-memory cache)</td>
+        <td>&lt;200ms</td>
+      </tr>
+      <tr>
+        <td><strong>Recent</strong></td><td>90 days – 2 years</td>
+        <td>On-demand physician access; referral lookups; continuity of care across facilities</td>
+        <td>🔵 Warm (standard SSD)</td>
+        <td>&lt;2 seconds</td>
+      </tr>
+      <tr>
+        <td><strong>Long-term Retention</strong></td><td>2–7 years</td>
+        <td>Legal hold, audit access; reactivation possible if patient returns; read-only</td>
+        <td>❄️ Cold (object storage: Azure Blob Cool)</td>
+        <td>&lt;24 hours</td>
+      </tr>
+      <tr>
+        <td><strong>Regulatory Archive</strong></td><td>7–30+ years</td>
+        <td>Compliance storage only; no routine access; immutable WORM for audit integrity</td>
+        <td>🧊 Deep archive (Azure Archive / tape)</td>
+        <td>&lt;72 hours</td>
+      </tr>
+      <tr>
+        <td><strong>Research Pool</strong></td><td>Indefinite</td>
+        <td>De-identified / pseudonymized; aggregate analytics and AI training; no PHI linkage possible</td>
+        <td>💜 Analytics store (columnar: Synapse / Databricks)</td>
+        <td>Batch / API</td>
+      </tr>
+      <tr>
+        <td><strong>Legal Hold</strong></td><td>Variable</td>
+        <td>Freeze all deletion/modification; immutable WORM storage; separate legal hold index</td>
+        <td>🔒 WORM immutable store</td>
+        <td>Recoverable; court-ordered timeline</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">⚙️ Lifecycle Policy Engine — Metadata-Driven Automation</div>
+      <p style="font-size: 0.85rem; color: #444; margin-bottom: 10px;">You cannot manually manage 200M+ patient records. The policy engine reads metadata attributes and fires automated jobs:</p>
+      <div class="mono-box"><pre>-- Auto-archival trigger
+IF last_active_date &lt; NOW() - INTERVAL '2 years'
+   AND legal_hold = FALSE
+   AND storage_tier = 'WARM'
+THEN
+   CALL archive_job(patient_id)
+   SET storage_tier = 'COLD'
+   NOTIFY data_steward
+
+-- Auto-purge trigger
+IF retention_expiry &lt; TODAY
+   AND legal_hold = FALSE
+   AND erasure_requested = TRUE
+THEN
+   CALL pseudonymize_phi(patient_id)
+   SET erasure_status = 'COMPLETED'
+   INSERT INTO audit_log(...)
+   NOTIFY patient_portal</pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌍 Country-Specific Retention — Why It Matters for Design</div>
+      <table>
+        <tr><th>Country</th><th>Adult Records</th><th>Paediatric</th><th>Special</th></tr>
+        <tr><td>🇺🇸 USA</td><td>7 years</td><td>Age 19 + 7yr</td><td>Medicare: 10yr</td></tr>
+        <tr><td>🇬🇧 UK</td><td>8 years</td><td>Until age 25</td><td>Maternity: 25yr</td></tr>
+        <tr><td>🇩🇪 Germany</td><td>10 years</td><td>Until age 18 + 10yr</td><td>Pathology: 30yr</td></tr>
+        <tr><td>🇨🇳 China</td><td>30 years (inpatient)</td><td>Until age 18 + 30yr</td><td>—</td></tr>
+        <tr><td>🇮🇳 India</td><td>5–10 years</td><td>Until age 18</td><td>Litigation: indefinite</td></tr>
+        <tr><td>🇦🇺 Australia</td><td>7 years</td><td>Until age 25</td><td>Mental health: varies</td></tr>
+      </table>
+      <div class="alert alert-info" style="margin-top: 10px; font-size: 0.82rem;">
+        <strong>Design implication:</strong> Store <code>jurisdiction_code</code> + <code>retention_policy_id</code> + calculated <code>retention_expiry_date</code> as metadata on every record. The lifecycle engine applies the correct country-specific rule automatically — no hardcoded logic per country.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q7: METADATA -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q7" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q7</span> How Metadata Supports Data Lifecycle Management</div>
+
+  <div class="alert alert-info">
+    <strong>Analogy:</strong> Metadata is the "manifest" on every container ship. Without it, you know the ship arrived — but you don't know what's inside, how old it is, who owns it, or whether it's legally allowed to be here. At 200M+ patient records, metadata is the <em>only</em> way to manage lifecycle automatically and compliantly.
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 Four Metadata Types — Full Healthcare Model</div>
+    <div class="grid-2">
+      <table>
+        <tr><th colspan="2" style="background: #7b2fff;">Business Metadata — What it means</th></tr>
+        <tr><td>data_owner</td><td>"CMIO / Clinical Data Domain"</td></tr>
+        <tr><td>data_steward</td><td>"Clinical Data Team — EU"</td></tr>
+        <tr><td>data_classification</td><td>"PHI — Confidential"</td></tr>
+        <tr><td>sensitivity_level</td><td>"HIGH — clinical + biometric"</td></tr>
+        <tr><td>consent_status</td><td>"Consented: Treatment, Billing | Denied: Research"</td></tr>
+        <tr><td>business_definition</td><td>"Enterprise master patient identity record"</td></tr>
+        <tr><td>data_domain</td><td>"Party / Patient Master"</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2" style="background: #0060cc;">Technical Metadata — How it's stored</th></tr>
+        <tr><td>source_system</td><td>"EHR-EPIC-HOSPITAL-247-SG"</td></tr>
+        <tr><td>schema_version</td><td>"FHIR R4 Patient Resource"</td></tr>
+        <tr><td>encryption_algo</td><td>"AES-256-GCM (field-level PHI)"</td></tr>
+        <tr><td>storage_tier</td><td>"HOT" (will auto-transition to WARM in 62 days)</td></tr>
+        <tr><td>data_format</td><td>"HL7 FHIR JSON"</td></tr>
+        <tr><td>lineage_id</td><td>"LIN-20240315-EHR-MPI-00421"</td></tr>
+        <tr><td>checksum</td><td>"SHA-256: a3f2bc..." (tamper detection)</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2" style="background: #007a40;">Operational Metadata — Its history</th></tr>
+        <tr><td>created_at</td><td>"2018-03-15T14:32:00Z"</td></tr>
+        <tr><td>last_modified</td><td>"2024-01-10T09:14:00Z"</td></tr>
+        <tr><td>last_accessed</td><td>"2024-03-01T22:05:00Z"</td></tr>
+        <tr><td>access_count_lifetime</td><td>"247"</td></tr>
+        <tr><td>version</td><td>"v14 (of 14 versions)"</td></tr>
+        <tr><td>dq_score</td><td>"98.7% (assessed 2024-03-01)"</td></tr>
+        <tr><td>modified_by</td><td>"DR-CHEN-00821 (physician ID)"</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2" style="background: #cc6600;">🔑 Lifecycle Metadata — Drives automation</th></tr>
+        <tr><td>jurisdiction_code</td><td>"SG" (Singapore)</td></tr>
+        <tr><td>retention_policy_id</td><td>"PDPA-HEALTH-7Y"</td></tr>
+        <tr><td>retention_expiry_date</td><td>"2025-03-15" (auto-calculated)</td></tr>
+        <tr><td>legal_hold</td><td>"FALSE"</td></tr>
+        <tr><td>legal_hold_reason</td><td>NULL</td></tr>
+        <tr><td>erasure_requested</td><td>"FALSE"</td></tr>
+        <tr><td>erasure_status</td><td>NULL</td></tr>
+        <tr><td>archival_scheduled_date</td><td>"2026-03-15" (auto-scheduled)</td></tr>
+        <tr><td>purge_eligible_date</td><td>"2025-03-15"</td></tr>
+        <tr><td>pseudonymized</td><td>"FALSE"</td></tr>
+        <tr><td>research_eligible</td><td>"TRUE" (consent given)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔗 Metadata → Lifecycle Action Mapping</div>
+    <table>
+      <tr><th>Lifecycle Stage</th><th>Metadata Attributes Read</th><th>Automated Action Triggered</th></tr>
+      <tr>
+        <td><strong>Creation</strong></td>
+        <td>source_system, jurisdiction_code, consent_status</td>
+        <td>Assign retention_policy_id; calculate retention_expiry_date; register in consent DB; set storage_tier = HOT</td>
+      </tr>
+      <tr>
+        <td><strong>Active Use Monitoring</strong></td>
+        <td>last_accessed, access_count, data_classification</td>
+        <td>Maintain hot storage; trigger DQ monitoring; enforce RBAC/ABAC access control</td>
+      </tr>
+      <tr>
+        <td><strong>Warm Transition</strong></td>
+        <td>last_accessed &gt; 90 days AND storage_tier = HOT</td>
+        <td>Auto-migrate to warm storage; update storage_tier = WARM; notify data steward</td>
+      </tr>
+      <tr>
+        <td><strong>Cold Archive</strong></td>
+        <td>archival_scheduled_date = today AND legal_hold = FALSE</td>
+        <td>Move to cold storage; update storage_tier = COLD; generate archival audit event</td>
+      </tr>
+      <tr>
+        <td><strong>Legal Hold</strong></td>
+        <td>legal_hold = TRUE, legal_hold_reason, hold_initiated_by</td>
+        <td>Block ALL deletion/modification across all systems; flag in metadata catalog; DGC notification</td>
+      </tr>
+      <tr>
+        <td><strong>Research De-ID</strong></td>
+        <td>consent_status includes RESEARCH AND research_eligible = TRUE</td>
+        <td>Trigger pseudonymization job; copy to analytics/research pool; set pseudonymized = TRUE</td>
+      </tr>
+      <tr>
+        <td><strong>GDPR Erasure</strong></td>
+        <td>erasure_requested = TRUE AND legal_hold = FALSE AND retention_expiry &lt; today</td>
+        <td>Run pseudonymize_phi(); set erasure_status = COMPLETED; cascade to downstream; notify patient</td>
+      </tr>
+      <tr>
+        <td><strong>Physical Purge</strong></td>
+        <td>retention_expiry &lt; today AND legal_hold = FALSE AND erasure_status != PENDING</td>
+        <td>Physical deletion from archive; generate destruction certificate; log in immutable audit trail</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗄️ Metadata Catalog — Technology Recommendations</div>
+    <div class="grid-2">
+      <div>
+        <p style="font-size: 0.88rem; color: #444; margin-bottom: 12px;">The <strong>Metadata Catalog</strong> is the system of record for all metadata — the "Google Maps of NewLife's data estate." It enables stewards to find, understand, trust, and govern data at scale.</p>
+        <p style="font-size: 0.88rem; color: #444; margin-bottom: 8px;"><strong>Must-have capabilities:</strong></p>
+        <ul style="font-size: 0.84rem; color: #444; line-height: 1.9; padding-left: 16px;">
+          <li>Business glossary (ICD-10, drug codes, clinical terms)</li>
+          <li>Data lineage (where did this patient record come from?)</li>
+          <li>Impact analysis (what breaks if Drug Master schema changes?)</li>
+          <li>Automated metadata harvesting from EHR/LIS/PACS sources</li>
+          <li>Policy attachment (link retention policy to dataset)</li>
+          <li>Search &amp; discovery for data stewards and analysts</li>
+          <li>FHIR R4 resource metadata integration</li>
+        </ul>
+      </div>
+      <table>
+        <tr><th>Tool</th><th>Healthcare Fit</th><th>Notes</th></tr>
+        <tr><td><strong>Microsoft Purview</strong></td><td><span class="tag tag-green">🟢 Strong</span></td><td>HIPAA / Azure native; FHIR integration; strong DLP + lineage</td></tr>
+        <tr><td><strong>Collibra</strong></td><td><span class="tag tag-green">🟢 Strong</span></td><td>Healthcare vertical module; FHIR support; DQ + catalog integrated</td></tr>
+        <tr><td><strong>Informatica Axon</strong></td><td><span class="tag tag-green">🟢 Strong</span></td><td>MDM + Axon catalog combo; healthcare proven at scale</td></tr>
+        <tr><td><strong>Alation</strong></td><td><span class="tag tag-orange">🟡 Good</span></td><td>Strong DQ; growing healthcare; less MDM-native integration</td></tr>
+        <tr><td><strong>Apache Atlas</strong></td><td><span class="tag tag-orange">🟡 Good</span></td><td>Open source; good lineage; needs security hardening for PHI</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- Q8: SECURITY ARCHITECTURE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="q8" class="tab-content">
+  <div class="section-heading"><span class="q-badge">Q8</span> Security Architecture — Build to Operate</div>
+
+  <div class="alert alert-risk">
+    <strong>⚠️ Healthcare is the #1 target for cyberattacks.</strong> Average cost of a healthcare data breach: $10.9M (IBM Security 2024). Patient records sell for $1,000+ on dark web vs. $5 for a credit card. Security must be baked in from day zero — not bolted on after go-live.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛡️ Zero Trust Architecture — Core Security Principle</div>
+    <div class="alert alert-info" style="margin-bottom: 14px;">
+      <strong>Zero Trust = "Never Trust, Always Verify."</strong> Every access request — whether from inside or outside the hospital network — must be authenticated, authorized against policy, and continuously validated. No implicit trust based on network location or device.
+    </div>
+    <div class="mono-box"><pre>
+  Physician's Device (Intune-enrolled, compliant)
+             │
+             ▼
+  Identity Provider (Azure AD B2C / Okta)
+     ├── MFA required (push notification or FIDO2 key)
+     ├── SSO token issued (15-minute expiry)
+     └── Conditional Access: location + device health + risk score evaluated
+             │
+             ▼
+  Policy Enforcement Point (PEP) — Zero Trust Gateway
+     ├── Allow: attending physician in US accessing own patient in US node
+     ├── Allow: break-glass emergency → Any node, FULL audit log created
+     ├── Allow: data steward → merge workflow access only
+     └── DENY: unusual bulk export pattern → Block + alert SIEM immediately
+             │
+             ▼
+  API Gateway (mTLS, rate limiting, DLP scan on response)
+     │
+     ├── Patient MDM Service   (field-level AES-256 encrypted PHI)
+     ├── Clinical Record FHIR R4 API  (SMART on FHIR OAuth 2.0)
+     └── Drug Master Service   (read-only for clinical consumers)
+    </pre></div>
+  </div>
+
+  <div class="security-layer build">
+    <div class="layer-title">🔨 BUILD — Security-by-Design (DevSecOps)</div>
+    <table>
+      <tr><th>Practice</th><th>Implementation</th></tr>
+      <tr><td><strong>Threat Modeling</strong></td><td>STRIDE applied to every data flow diagram; PHI assets explicitly in-scope; threats documented in ADRs</td></tr>
+      <tr><td><strong>Secure Data Model</strong></td><td>PHI fields tagged at schema design time; field-level encryption specs included in DDL; no PHI in log fields</td></tr>
+      <tr><td><strong>No PHI in Dev / Test</strong></td><td>Synthea synthetic patient data for all non-production environments; production data access blocked at network level</td></tr>
+      <tr><td><strong>SAST (Static Analysis)</strong></td><td>Checkmarx / SonarQube in CI pipeline; blocks merge on Critical findings; High findings require DGC review</td></tr>
+      <tr><td><strong>Secret Management</strong></td><td>All credentials in Azure Key Vault / HashiCorp Vault; zero secrets in code or config files; secret scanning in git</td></tr>
+      <tr><td><strong>Privacy by Design</strong></td><td>GDPR Art. 25: data minimization + pseudonymization as defaults; consent field required in every PHI-bearing table schema</td></tr>
+    </table>
+  </div>
+
+  <div class="security-layer test">
+    <div class="layer-title">🧪 TEST — Security Validation</div>
+    <table>
+      <tr><th>Practice</th><th>Implementation</th></tr>
+      <tr><td><strong>DAST (Dynamic Analysis)</strong></td><td>OWASP ZAP / Burp Suite on all APIs; included in release gates; any OWASP Top 10 finding blocks release</td></tr>
+      <tr><td><strong>Penetration Testing</strong></td><td>Quarterly internal red team exercises; annual third-party pentest; required by HIPAA and GDPR Article 32</td></tr>
+      <tr><td><strong>Data Masking Validation</strong></td><td>Automated test: verify PHI is unrecoverable from every de-identified export; re-identification risk assessment annually</td></tr>
+      <tr><td><strong>Encryption Validation</strong></td><td>TLS 1.3 enforcement verified; AES-256 at-rest confirmed on every new storage service via compliance scan</td></tr>
+      <tr><td><strong>Access Control Testing</strong></td><td>RBAC/ABAC matrix tested for every role combination; privilege escalation attempts validated as blocked</td></tr>
+    </table>
+  </div>
+
+  <div class="security-layer deploy">
+    <div class="layer-title">🚀 DEPLOY — Secure Deployment Pipeline</div>
+    <table>
+      <tr><th>Practice</th><th>Implementation</th></tr>
+      <tr><td><strong>Infrastructure as Code</strong></td><td>Terraform + Open Policy Agent (OPA) security gates; no manual console changes to production; all changes audited in git</td></tr>
+      <tr><td><strong>Container Security</strong></td><td>Image scanning: Trivy + Snyk; only signed images deployed; base images from hardened registry (e.g., Azure MCR)</td></tr>
+      <tr><td><strong>Network Segmentation</strong></td><td>Clinical VLAN / Admin VLAN / Analytics VLAN / DMZ — firewall rules block lateral movement; microsegmentation via Istio service mesh</td></tr>
+      <tr><td><strong>Immutable Infrastructure</strong></td><td>No SSH to production; all changes via automated deployment pipeline; failed deployments auto-rollback</td></tr>
+      <tr><td><strong>Deployment Approval</strong></td><td>Two-person approval gate for PHI-bearing system changes; full audit trail in Azure DevOps / GitHub</td></tr>
+      <tr><td><strong>Encryption at Rest (Default)</strong></td><td>All storage encrypted by default; customer-managed keys (CMK) in Azure Key Vault for PHI stores; separate key per regional node</td></tr>
+    </table>
+  </div>
+
+  <div class="security-layer operate">
+    <div class="layer-title">🛡️ OPERATE — Runtime Security</div>
+    <table>
+      <tr><th>Practice</th><th>Implementation</th></tr>
+      <tr><td><strong>SIEM / SOAR</strong></td><td>Microsoft Sentinel (or Splunk); automated playbooks for PHI access anomalies (bulk exports, off-hours access, unusual geos)</td></tr>
+      <tr><td><strong>DLP (Data Loss Prevention)</strong></td><td>Block unauthorized PHI exfiltration via email, USB, API; alert on bulk exports exceeding threshold; cover all egress paths</td></tr>
+      <tr><td><strong>PAM (Privileged Access)</strong></td><td>CyberArk / Azure PIM; just-in-time privilege elevation; session recording for all DBA access to PHI stores</td></tr>
+      <tr><td><strong>Audit Logging</strong></td><td>All PHI access logged immutably (WORM); retention ≥7 years; tamper-evident; supports HIPAA audit requirements</td></tr>
+      <tr><td><strong>Vulnerability Management</strong></td><td>Automated scanning (Qualys / Microsoft Defender for Cloud); Critical patch SLA: 24 hours; High: 72 hours</td></tr>
+      <tr><td><strong>Incident Response</strong></td><td>GDPR: 72-hr notification to DPA; HIPAA: 60-day notification; Internal: 4-hour escalation; Patient: 30-day notification</td></tr>
+      <tr><td><strong>Business Continuity</strong></td><td>Active-active across 2 regional DCs per node; RPO &lt;15 min; RTO &lt;1hr for clinical systems; quarterly DR drills</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔐 Encryption Strategy — End-to-End PHI Protection</div>
+    <table>
+      <tr><th>Data State</th><th>Standard</th><th>Key Management</th></tr>
+      <tr><td>PHI at rest (database)</td><td>AES-256-GCM, column-level for PHI fields</td><td>Customer-managed keys (CMK) in Azure Key Vault; separate key per regional node</td></tr>
+      <tr><td>In transit (external APIs)</td><td>TLS 1.3 (TLS 1.2 minimum)</td><td>Certificate lifecycle managed by cert-manager; 90-day rotation; pinned for mobile clients</td></tr>
+      <tr><td>In transit (internal services)</td><td>mTLS between all microservices</td><td>Service mesh (Istio) manages certificate lifecycle automatically</td></tr>
+      <tr><td>Archive / long-term storage</td><td>AES-256 with jurisdiction-specific keys</td><td>HSM-backed keys; geographically co-located with data per residency requirements</td></tr>
+      <tr><td>Backups</td><td>AES-256; encrypted before leaving primary DC</td><td>Backup-specific keys stored separately; tested recovery each quarter</td></tr>
+      <tr><td>Pseudonymization / de-ID</td><td>HMAC-SHA256 one-way token (irreversible for analytics)</td><td>Pseudonymization keys stored in separate vault; never co-located with data</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Security Architecture Summary</div>
+    <div class="grid-3">
+      <div style="background: #ede0ff; border-radius: 8px; padding: 16px; font-size: 0.83rem;">
+        <strong style="color: #4a0080; display: block; margin-bottom: 8px;">🔑 Identity &amp; Access</strong>
+        <ul style="list-style: none; line-height: 1.9;">
+          <li>✦ SSO + MFA for all staff</li>
+          <li>✦ RBAC + ABAC policy enforcement</li>
+          <li>✦ Break-glass with full audit trail</li>
+          <li>✦ PAM for privileged database users</li>
+          <li>✦ Patient self-service portal (FHIR)</li>
+          <li>✦ Zero Trust PEP on every access</li>
+        </ul>
+      </div>
+      <div style="background: #e0f0ff; border-radius: 8px; padding: 16px; font-size: 0.83rem;">
+        <strong style="color: #003580; display: block; margin-bottom: 8px;">🔒 Data Protection</strong>
+        <ul style="list-style: none; line-height: 1.9;">
+          <li>✦ AES-256 field-level at rest</li>
+          <li>✦ TLS 1.3 all data in transit</li>
+          <li>✦ Customer-managed encryption keys</li>
+          <li>✦ PHI pseudonymization for analytics</li>
+          <li>✦ DLP on all egress paths</li>
+          <li>✦ WORM immutable audit logs</li>
+        </ul>
+      </div>
+      <div style="background: #ffe0e0; border-radius: 8px; padding: 16px; font-size: 0.83rem;">
+        <strong style="color: #800000; display: block; margin-bottom: 8px;">🚨 Detect &amp; Respond</strong>
+        <ul style="list-style: none; line-height: 1.9;">
+          <li>✦ SIEM (Sentinel / Splunk)</li>
+          <li>✦ ML anomaly detection on PHI access</li>
+          <li>✦ Automated response playbooks (SOAR)</li>
+          <li>✦ Quarterly red team / pentest</li>
+          <li>✦ 24-hr critical patch SLA</li>
+          <li>✦ Multi-jurisdiction breach notification</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

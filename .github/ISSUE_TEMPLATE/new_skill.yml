@@ -1,0 +1,65 @@
+name: 🧠 New Skill Proposal
+description: Propose a new skill module or command for the plugin
+title: "[Skill] "
+labels: ["new-skill", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Propose a new skill
+        If you want to build it yourself, great — this issue becomes your tracking ticket.
+        If you're just proposing, someone else might pick it up!
+
+  - type: input
+    id: skill_name
+    attributes:
+      label: Skill name
+      placeholder: "e.g. day2-data-quality"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: day
+    attributes:
+      label: Curriculum day
+      options:
+        - "Day 1 — Data Architecture & Modeling"
+        - "Day 2 — New Data Management"
+        - "Day 3 — Cloud Data & Technology"
+        - "Day 4 — Data Intelligence & AI"
+        - "Day 5 — Data Modernization"
+        - "Cross-cutting"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What does this skill teach Claude?
+      placeholder: "Describe in 2-3 sentences what Claude can do with this skill installed."
+    validations:
+      required: true
+
+  - type: textarea
+    id: commands
+    attributes:
+      label: Proposed commands
+      placeholder: |
+        /check-data-quality — Analyze a dataset schema for quality issues
+        /define-dq-rules — Generate data quality rules from a data model
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Reference material
+      placeholder: "Links, documents, or frameworks this skill should be grounded in."
+
+  - type: checkboxes
+    id: building
+    attributes:
+      label: Are you building this?
+      options:
+        - label: Yes, I'll open a PR within 48 hours
+        - label: No, this is just a proposal

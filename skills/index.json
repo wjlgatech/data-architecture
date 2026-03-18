@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-03-18T00:00:00.000Z",
+  "total_skills": 2,
+  "total_commands": 10,
+  "skills": [
+    {
+      "name": "day1-modeling",
+      "version": "1.0.0",
+      "description": "Expert data modeling advisor — designs Data Vault 2.0, Star Schema, 3NF, and AUDM models from business requirements",
+      "author": "wjlgatech",
+      "day": 1,
+      "tags": ["data-modeling", "data-vault", "star-schema", "3nf", "audm", "kpi", "supply-chain", "pharma"],
+      "commands": ["design-model", "choose-architecture", "kpi-catalog", "audit-vault", "dimension-map"],
+      "references": [],
+      "status": "active",
+      "path": "skills/day1-modeling",
+      "skill_md": "skills/day1-modeling/SKILL.md"
+    },
+    {
+      "name": "day2-data-management",
+      "version": "1.0.0",
+      "description": "Expert MDM, Data Quality, Governance, Lifecycle, and Security architect for enterprise and healthcare data platforms",
+      "author": "wjlgatech",
+      "day": 2,
+      "tags": ["mdm", "master-data", "data-quality", "governance", "metadata", "catalog", "lifecycle", "security", "hipaa", "gdpr", "healthcare", "compliance", "zero-trust", "fhir"],
+      "commands": ["design-mdm", "check-data-quality", "governance-check", "lifecycle-plan", "security-review"],
+      "references": [
+        "references/mdm-patterns.md",
+        "references/dq-framework.md",
+        "references/regulatory-matrix.md",
+        "references/governance-model.md",
+        "references/lifecycle-tiers.md",
+        "references/metadata-types.md",
+        "references/security-patterns.md"
+      ],
+      "knowledge_base": [
+        "knowledge-base/healthcare-standards.md",
+        "knowledge-base/regulatory-compliance.md"
+      ],
+      "status": "active",
+      "path": "skills/day2-data-management",
+      "skill_md": "skills/day2-data-management/SKILL.md"
+    }
+  ]
+}

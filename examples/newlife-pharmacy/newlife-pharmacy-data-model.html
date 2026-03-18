@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewLife Pharmacy - Supply Chain Data Model</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a1a; color: #e0e0e0; }
+
+  .header { background: linear-gradient(135deg, #1a0033, #4a0080, #7b2fff); padding: 40px; text-align: center; }
+  .header h1 { font-size: 2.2em; color: #fff; margin-bottom: 8px; }
+  .header p { color: #c8b0ff; font-size: 1.1em; }
+
+  .nav { display: flex; justify-content: center; gap: 8px; padding: 16px; background: #111; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+  .nav button { background: #222; color: #aaa; border: 1px solid #333; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 0.9em; transition: all 0.2s; }
+  .nav button:hover { background: #333; color: #fff; }
+  .nav button.active { background: #7b2fff; color: #fff; border-color: #7b2fff; }
+
+  .section { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  h2 { color: #b380ff; font-size: 1.6em; margin-bottom: 16px; border-bottom: 2px solid #7b2fff33; padding-bottom: 8px; }
+  h3 { color: #9966ff; font-size: 1.2em; margin: 20px 0 10px; }
+
+  .card { background: #151525; border: 1px solid #2a2a4a; border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+  .card-highlight { border-left: 4px solid #7b2fff; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .tag { display: inline-block; background: #7b2fff22; color: #b380ff; padding: 3px 10px; border-radius: 12px; font-size: 0.8em; margin: 2px; }
+  .tag-green { background: #00ff8822; color: #00ff88; }
+  .tag-orange { background: #ff880022; color: #ff8800; }
+  .tag-red { background: #ff444422; color: #ff4444; }
+  .tag-blue { background: #4488ff22; color: #4488ff; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+  th { background: #1a1a3a; color: #b380ff; text-align: left; padding: 10px 12px; border-bottom: 2px solid #7b2fff44; }
+  td { padding: 8px 12px; border-bottom: 1px solid #222244; }
+  tr:hover td { background: #1a1a2a; }
+
+  .entity-box { background: #1a1a30; border: 2px solid #7b2fff; border-radius: 8px; padding: 16px; margin: 8px 0; }
+  .entity-box .title { background: #7b2fff; color: white; padding: 6px 12px; border-radius: 4px; display: inline-block; margin-bottom: 10px; font-weight: bold; font-size: 0.95em; }
+  .entity-box .title.hub { background: #7b2fff; }
+  .entity-box .title.link { background: #ff6600; }
+  .entity-box .title.sat { background: #0088ff; }
+  .entity-box .title.dim { background: #00aa55; }
+  .entity-box .title.fact { background: #cc3366; }
+  .entity-box ul { list-style: none; padding-left: 8px; }
+  .entity-box li { padding: 2px 0; font-size: 0.85em; color: #ccc; }
+  .entity-box li .pk { color: #ffcc00; font-weight: bold; }
+  .entity-box li .fk { color: #ff8844; }
+  .entity-box li .bk { color: #44ccff; }
+
+  .flow-arrow { text-align: center; color: #7b2fff; font-size: 2em; padding: 8px; }
+
+  .reasoning { background: #0d1a0d; border: 1px solid #1a4a1a; border-radius: 8px; padding: 20px; margin: 16px 0; }
+  .reasoning h4 { color: #44ff88; margin-bottom: 8px; }
+
+  .alert-box { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 16px; margin: 8px 0; }
+  .alert-box h4 { color: #ff6666; }
+
+  .compare-table td:first-child { font-weight: bold; color: #b380ff; }
+  .winner { background: #1a2a1a !important; }
+
+  .kpi-group { margin-bottom: 24px; }
+  .kpi-group h4 { color: #ff9944; margin-bottom: 8px; padding: 6px 12px; background: #ff994411; border-radius: 6px; display: inline-block; }
+
+  p { line-height: 1.7; margin-bottom: 12px; }
+  code { background: #222244; padding: 2px 6px; border-radius: 3px; color: #b380ff; font-size: 0.9em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>NewLife Pharmacy Supply Chain Data Model</h1>
+  <p>Data Architecture School — Day 1 Group Activity Solution</p>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="show('reframe')">Reframe</button>
+  <button onclick="show('kpis')">KPIs & Dims</button>
+  <button onclick="show('approach')">Why Data Vault</button>
+  <button onclick="show('model')">The Model</button>
+  <button onclick="show('analytics')">Analytics Layer</button>
+  <button onclick="show('external')">External Data</button>
+  <button onclick="show('next')">Next Actions</button>
+</div>
+
+<!-- SECTION 1: REFRAME -->
+<div id="reframe" class="section active">
+  <h2>1. Reframing the Problem</h2>
+
+  <div class="card card-highlight">
+    <h3>What are we REALLY solving?</h3>
+    <p>The supply chain lead doesn't just need "a data model." They need a <strong>single source of truth</strong> that unifies data from multiple vendor systems, internal ERP, warehouse management, transportation management, and order management — so they can see what's broken <em>before</em> it costs money.</p>
+    <p>Think of it like building the nervous system for a body that currently can't feel its own limbs. Right now, NewLife Pharmacy has data in silos — invoices say one thing, shipping says another, and nobody knows until a patient doesn't get their medication on time.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Key Assumption #1</h3>
+      <p><strong>Multiple source systems exist.</strong> A D2P pharmacy sourcing from "several vendors" will have at minimum: an OMS (Order Management), WMS (Warehouse Management), TMS (Transportation Management), ERP, and vendor portals. These don't speak the same language.</p>
+      <p><span class="tag tag-red">Highest Risk</span> If there's no master data governance across these systems, any model we build will produce conflicting numbers.</p>
+    </div>
+    <div class="card">
+      <h3>Key Assumption #2</h3>
+      <p><strong>Real-time means "near real-time."</strong> For supply chain KPIs like OTIF and backorder %, daily or hourly refresh is sufficient. True streaming is needed only for shipment tracking and temperature monitoring (cold chain compliance for pharma).</p>
+    </div>
+  </div>
+
+  <div class="reasoning">
+    <h4>Contrarian Insight</h4>
+    <p>Most teams would jump to a star schema (Kimball) here because it's familiar and fast for BI dashboards. But that's optimizing for <em>today's reports</em>. NewLife's real problem is that their source systems are fragmented and changing (Covid disruption, new D2P channels). A star schema is brittle to source changes — add a new vendor system and you're rebuilding ETL pipelines. The right move is <strong>Data Vault for integration + star schema views for consumption</strong>. You get flexibility where it matters AND query speed where users need it.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: KPIs & DIMENSIONS -->
+<div id="kpis" class="section">
+  <h2>2. KPI & Dimension Analysis</h2>
+
+  <p>The 30 provided KPIs cluster into 5 natural domains. Understanding this clustering is what drives the model structure — each cluster maps to a fact table constellation.</p>
+
+  <div class="kpi-group">
+    <h4>Inventory (4 KPIs)</h4>
+    <table>
+      <tr><th>KPI</th><th>Formula Driver</th><th>Alert Threshold</th></tr>
+      <tr><td>Inventory Days of Supply</td><td>Inventory Value / Avg Daily Demand</td><td>&gt; 45 days</td></tr>
+      <tr><td>Inventory Value per $1K Revenue</td><td>Total Inv / (Revenue × 1000)</td><td>&gt; $150</td></tr>
+      <tr><td>Inventory Write-off %</td><td>Write-offs / (COGS + Write-offs)</td><td>&gt; 2%</td></tr>
+      <tr><td>Peak to Average Volume Ratio</td><td>Peak Month / Avg Month</td><td>&gt; 2.5×</td></tr>
+    </table>
+  </div>
+
+  <div class="kpi-group">
+    <h4>Order Fulfillment (6 KPIs)</h4>
+    <table>
+      <tr><th>KPI</th><th>Formula Driver</th><th>Alert Threshold</th></tr>
+      <tr><td>% On-Time In-Full (OTIF)</td><td>OTIF Orders / Total Orders</td><td>&lt; 95%</td></tr>
+      <tr><td>% Perfect Order</td><td>Perfect / Total Orders</td><td>&lt; 90%</td></tr>
+      <tr><td>Backorder $ as % Revenue</td><td>Backorder $ / Revenue</td><td>&gt; 3%</td></tr>
+      <tr><td>Order Cycle Time</td><td>Order-to-Receipt Duration</td><td>&gt; 48 hrs</td></tr>
+      <tr><td>Days per Backorder</td><td>Backorder Days / # Backorders</td><td>&gt; 5 days</td></tr>
+      <tr><td>Fulfillment Cost per Order</td><td>Total Fulfillment Cost / # Orders</td><td>&gt; $25</td></tr>
+    </table>
+  </div>
+
+  <div class="kpi-group">
+    <h4>Transportation & Shipping (11 KPIs)</h4>
+    <table>
+      <tr><th>KPI</th><th>Formula Driver</th><th>Alert Threshold</th></tr>
+      <tr><td>Shipments per Order</td><td># Shipments / # Orders</td><td>&gt; 1.5</td></tr>
+      <tr><td>% Capacity Utilization</td><td>Actual / Max Tonnage</td><td>&lt; 65%</td></tr>
+      <tr><td>% Damage in Transit</td><td>Damage Value / Shipment Value</td><td>&gt; 1%</td></tr>
+      <tr><td>% Rush Orders</td><td>Express / Total Shipments</td><td>&gt; 15%</td></tr>
+      <tr><td>On-time Arrivals</td><td>On-time / Total Shipments</td><td>&lt; 92%</td></tr>
+      <tr><td>On-time Pickups</td><td>On-time Picks / Total Shipments</td><td>&lt; 92%</td></tr>
+      <tr><td>CO2 per km (Forward)</td><td>Total CO2 / Forward km</td><td>Above benchmark</td></tr>
+      <tr><td>CO2 per km (Reverse)</td><td>Total CO2 / Reverse km</td><td>Above benchmark</td></tr>
+      <tr><td>Avg Orders per Trip-Lane</td><td>Orders / (Lane × Shipment)</td><td>&lt; 3</td></tr>
+      <tr><td>Avg Stops per Route</td><td>Total Stops / Total Trips</td><td>&gt; 8</td></tr>
+      <tr><td>Avg Loading/Unloading Time</td><td>Total Load Time / # Vehicles</td><td>&gt; 90 min</td></tr>
+    </table>
+  </div>
+
+  <div class="kpi-group">
+    <h4>Returns & Quality (4 KPIs)</h4>
+    <table>
+      <tr><th>KPI</th><th>Formula Driver</th><th>Alert Threshold</th></tr>
+      <tr><td>% Return Transport Cost</td><td>Return Transport / Total Transport</td><td>&gt; 8%</td></tr>
+      <tr><td>% Returns (by reason)</td><td>Returns / Total Volume</td><td>&gt; 5%</td></tr>
+      <tr><td>Order Complaints</td><td># by category</td><td>&gt; trend baseline</td></tr>
+      <tr><td>Avg Delivery Weight</td><td>Avg shipment weight</td><td>Anomaly detection</td></tr>
+    </table>
+  </div>
+
+  <div class="kpi-group">
+    <h4>Warehousing & Distribution (5 KPIs)</h4>
+    <table>
+      <tr><th>KPI</th><th>Formula Driver</th><th>Alert Threshold</th></tr>
+      <tr><td>Distribution Cost per Unit</td><td>Total Dist Cost / # Shipments</td><td>&gt; $15</td></tr>
+      <tr><td>Warehouse Capacity Util.</td><td>Pallets in Use / Total Pallets</td><td>&gt; 90% or &lt; 50%</td></tr>
+      <tr><td>Origin Free Time</td><td>Non-value time at port</td><td>&gt; 48 hrs</td></tr>
+      <tr><td>Destination Free Time</td><td>Non-value time at port</td><td>&gt; 48 hrs</td></tr>
+      <tr><td>Terminal Handling Charges</td><td>Avg charges for key terminals</td><td>&gt; benchmark</td></tr>
+    </table>
+  </div>
+
+  <div class="card card-highlight">
+    <h3>The 12 Given Dimensions + 5 Proposed Additions</h3>
+    <div class="grid-3">
+      <div><span class="tag">Product / Hierarchy</span></div>
+      <div><span class="tag">Sales Org</span></div>
+      <div><span class="tag">Order Time</span></div>
+      <div><span class="tag">Committed Ship Time</span></div>
+      <div><span class="tag">Delivery Time</span></div>
+      <div><span class="tag">Sold-from Location</span></div>
+      <div><span class="tag">Sold-to Location</span></div>
+      <div><span class="tag">Shipped-from Location</span></div>
+      <div><span class="tag">Ship-to Location</span></div>
+      <div><span class="tag">Mode of Transportation</span></div>
+      <div><span class="tag">Promotion / Campaign</span></div>
+      <div><span class="tag">Customer Segment</span></div>
+      <div><span class="tag tag-green">+ Vendor / Supplier</span></div>
+      <div><span class="tag tag-green">+ Carrier / 3PL</span></div>
+      <div><span class="tag tag-green">+ Storage Temperature</span></div>
+      <div><span class="tag tag-green">+ Transportation Temp</span></div>
+      <div><span class="tag tag-green">+ Return Reason</span></div>
+    </div>
+    <p style="margin-top: 12px;">The original CSV mentions Storage Temp and Transportation Temp as dimension columns. Also adding <strong>Vendor</strong> (critical for a multi-vendor pharmacy), <strong>Carrier</strong> (needed for transport KPIs), and <strong>Return Reason</strong> (to decompose the returns KPIs).</p>
+  </div>
+</div>
+
+<!-- SECTION 3: WHY DATA VAULT -->
+<div id="approach" class="section">
+  <h2>3. Why Data Vault — The Modeling Decision</h2>
+
+  <p>The course taught three approaches. Here's why Data Vault wins for this specific scenario, and why that choice matters more than most people think.</p>
+
+  <div class="card">
+    <table class="compare-table">
+      <tr><th>Criterion</th><th>3NF (Normalized)</th><th>Star Schema (Kimball)</th><th>Data Vault 2.0</th></tr>
+      <tr><td>Multi-source integration</td><td>Good — designed for it</td><td>Poor — requires pre-integration</td><td class="winner">Excellent — built for it</td></tr>
+      <tr><td>Source system changes</td><td>Moderate — cascade updates</td><td>Poor — fact/dim redesign</td><td class="winner">Excellent — add satellites</td></tr>
+      <tr><td>Audit / lineage</td><td>Manual — extra columns</td><td>Weak</td><td class="winner">Built-in — load_date, record_source</td></tr>
+      <tr><td>Real-time ingestion</td><td>Moderate</td><td>Poor — batch-oriented</td><td class="winner">Good — parallel loads</td></tr>
+      <tr><td>Query performance</td><td>Poor — many joins</td><td class="winner">Excellent — pre-joined</td><td>Moderate (solved by Business Vault)</td></tr>
+      <tr><td>Covid-era volatility</td><td>Moderate</td><td>Poor — rigid structure</td><td class="winner">Excellent — flexible by design</td></tr>
+    </table>
+  </div>
+
+  <div class="reasoning">
+    <h4>The Mechanism (Why This Works)</h4>
+    <p>NewLife Pharmacy sources from <strong>several vendors</strong> — meaning multiple vendor portals, EDI feeds, and invoice formats. Each vendor system is a different "version of the truth" about the same shipment. Data Vault's Hub-Link-Satellite pattern handles this natively: the Hub captures the business key (e.g., Order ID), and each source system gets its own Satellite recording what <em>that system</em> says about the order. When invoice discrepancies show up — which is literally the problem they're having — the model doesn't break. It <em>stores both versions</em> and lets the Business Vault layer resolve the conflict.</p>
+    <p>A star schema can't do this. It forces you to pick one version of truth at load time. When you pick wrong (and with invoice discrepancies, you will), you're reloading history.</p>
+  </div>
+
+  <div class="card">
+    <h3>Architecture: 3-Layer Approach</h3>
+    <div class="grid-3">
+      <div class="entity-box" style="border-color: #00aaff;">
+        <div class="title" style="background: #00aaff;">Layer 1: Raw Vault</div>
+        <p style="font-size: 0.85em; color: #aaa;">Hubs, Links, Satellites — source-system-aligned, no business logic. Loads are parallelizable and automated.</p>
+      </div>
+      <div class="entity-box" style="border-color: #ff6600;">
+        <div class="title" style="background: #ff6600;">Layer 2: Business Vault</div>
+        <p style="font-size: 0.85em; color: #aaa;">Computed satellites (KPI calculations), bridge tables, point-in-time tables. Business rules live HERE, not in ETL.</p>
+      </div>
+      <div class="entity-box" style="border-color: #00cc66;">
+        <div class="title" style="background: #00cc66;">Layer 3: Information Marts</div>
+        <p style="font-size: 0.85em; color: #aaa;">Star schemas as VIEWS over the vault for BI tools, dashboards, and the alerting engine. Users see familiar dims and facts.</p>
+      </div>
+    </div>
+    <p style="margin-top: 12px; font-size: 0.9em;">This is the best of both worlds: Data Vault's flexibility for integration and change management, star schema's speed for analytics. The supply chain lead gets their dashboards; the data team gets a model that won't collapse when a new vendor onboards.</p>
+  </div>
+</div>
+
+<!-- SECTION 4: THE MODEL -->
+<div id="model" class="section">
+  <h2>4. The Data Model — Raw Vault</h2>
+
+  <p>Here's the concrete model. Each entity type follows Data Vault 2.0 conventions: Hubs hold business keys, Links capture relationships, Satellites store descriptive context with full history.</p>
+
+  <h3>HUBS (Core Business Entities)</h3>
+  <div class="grid-3">
+    <div class="entity-box">
+      <div class="title hub">H_Order</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Order_HK (hash)</li>
+        <li><span class="bk">BK:</span> Order_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Product</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Product_HK</li>
+        <li><span class="bk">BK:</span> Product_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Location</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Location_HK</li>
+        <li><span class="bk">BK:</span> Location_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Shipment</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Shipment_HK</li>
+        <li><span class="bk">BK:</span> Shipment_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Vendor</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Vendor_HK</li>
+        <li><span class="bk">BK:</span> Vendor_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Customer</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Customer_HK</li>
+        <li><span class="bk">BK:</span> Customer_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Carrier</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Carrier_HK</li>
+        <li><span class="bk">BK:</span> Carrier_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Warehouse</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Warehouse_HK</li>
+        <li><span class="bk">BK:</span> Warehouse_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title hub">H_Route</div>
+      <ul>
+        <li><span class="pk">PK:</span> Hub_Route_HK</li>
+        <li><span class="bk">BK:</span> Route_ID</li>
+        <li>Load_Date</li>
+        <li>Record_Source</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>LINKS (Relationships / Events)</h3>
+  <div class="grid-3">
+    <div class="entity-box">
+      <div class="title link">L_Order_Fulfillment</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_OrderFulfill_HK</li>
+        <li><span class="fk">FK:</span> Hub_Order_HK</li>
+        <li><span class="fk">FK:</span> Hub_Product_HK</li>
+        <li><span class="fk">FK:</span> Hub_Customer_HK</li>
+        <li><span class="fk">FK:</span> Hub_Location_HK (sold-to)</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title link">L_Shipment_Transport</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_ShipTransport_HK</li>
+        <li><span class="fk">FK:</span> Hub_Shipment_HK</li>
+        <li><span class="fk">FK:</span> Hub_Order_HK</li>
+        <li><span class="fk">FK:</span> Hub_Carrier_HK</li>
+        <li><span class="fk">FK:</span> Hub_Route_HK</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title link">L_Procurement</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_Procurement_HK</li>
+        <li><span class="fk">FK:</span> Hub_Vendor_HK</li>
+        <li><span class="fk">FK:</span> Hub_Product_HK</li>
+        <li><span class="fk">FK:</span> Hub_Warehouse_HK</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title link">L_Inventory_Snapshot</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_InvSnapshot_HK</li>
+        <li><span class="fk">FK:</span> Hub_Product_HK</li>
+        <li><span class="fk">FK:</span> Hub_Warehouse_HK</li>
+        <li><span class="fk">FK:</span> Hub_Location_HK</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title link">L_Return</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_Return_HK</li>
+        <li><span class="fk">FK:</span> Hub_Order_HK</li>
+        <li><span class="fk">FK:</span> Hub_Shipment_HK</li>
+        <li><span class="fk">FK:</span> Hub_Customer_HK</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title link">L_Warehouse_Ops</div>
+      <ul>
+        <li><span class="pk">PK:</span> Link_WHOps_HK</li>
+        <li><span class="fk">FK:</span> Hub_Warehouse_HK</li>
+        <li><span class="fk">FK:</span> Hub_Product_HK</li>
+        <li><span class="fk">FK:</span> Hub_Carrier_HK</li>
+        <li>Load_Date, Record_Source</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>KEY SATELLITES (Descriptive Context & Measures)</h3>
+  <div class="grid-2">
+    <div class="entity-box">
+      <div class="title sat">S_Order_Details</div>
+      <ul>
+        <li><span class="fk">FK:</span> Hub_Order_HK</li>
+        <li>Order_Date, Requested_Delivery_Date</li>
+        <li>Order_Value, Order_Status</li>
+        <li>Is_Rush_Order, Is_Backorder</li>
+        <li>Sales_Org, Campaign_ID</li>
+        <li>Customer_Segment</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title sat">S_Shipment_Details</div>
+      <ul>
+        <li><span class="fk">FK:</span> Hub_Shipment_HK</li>
+        <li>Ship_Date, Actual_Delivery_Date</li>
+        <li>Transport_Mode, Transport_Temp</li>
+        <li>Weight, Volume, Distance_km</li>
+        <li>CO2_Emissions, Damage_Value</li>
+        <li>Loading_Time, Unloading_Time</li>
+        <li>Num_Stops, Is_On_Time</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title sat">S_Inventory_Position</div>
+      <ul>
+        <li><span class="fk">FK:</span> Link_InvSnapshot_HK</li>
+        <li>Snapshot_Date, Inventory_Value</li>
+        <li>Quantity_On_Hand, Storage_Temp</li>
+        <li>Days_of_Supply, Write_Off_Value</li>
+        <li>Avg_Daily_Demand</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title sat">S_Return_Details</div>
+      <ul>
+        <li><span class="fk">FK:</span> Link_Return_HK</li>
+        <li>Return_Date, Return_Reason_Code</li>
+        <li>Return_Value, Return_Transport_Cost</li>
+        <li>Complaint_Category</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title sat">S_Product_Master</div>
+      <ul>
+        <li><span class="fk">FK:</span> Hub_Product_HK</li>
+        <li>Product_Name, Product_Hierarchy_L1-L4</li>
+        <li>Unit_Cost, Unit_Weight</li>
+        <li>Storage_Temp_Req, Is_Controlled_Substance</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title sat">S_Warehouse_Capacity</div>
+      <ul>
+        <li><span class="fk">FK:</span> Hub_Warehouse_HK</li>
+        <li>Total_Pallet_Owned, Total_Pallet_Contracted</li>
+        <li>Pallets_In_Use, Utilization_Pct</li>
+        <li>Direct_Labor_Cost, Indirect_Labor_Cost</li>
+        <li>Operating_Cost, Fixed_Cost</li>
+        <li>Load_Date, Hash_Diff, Record_Source</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: ANALYTICS LAYER -->
+<div id="analytics" class="section">
+  <h2>5. Analytics & Alerting Layer (Business Vault + Information Marts)</h2>
+
+  <p>This is where the rubber meets the road. The raw vault stores everything; the business vault and information marts make it usable.</p>
+
+  <h3>Business Vault — Computed Satellites (KPI Engine)</h3>
+  <div class="card">
+    <p>Business rules get encoded as computed satellites that sit in the business vault layer. This keeps business logic OUT of ETL and IN the model where it's governed, versioned, and auditable.</p>
+    <table>
+      <tr><th>Computed Satellite</th><th>KPIs Served</th><th>Refresh Cadence</th></tr>
+      <tr><td>CS_Order_Performance</td><td>OTIF %, Perfect Order %, Cycle Time</td><td>Hourly</td></tr>
+      <tr><td>CS_Backorder_Metrics</td><td>Backorder $ %, Days per Backorder</td><td>Hourly</td></tr>
+      <tr><td>CS_Transport_Efficiency</td><td>Capacity Util, CO2/km, On-time %</td><td>Daily</td></tr>
+      <tr><td>CS_Inventory_Health</td><td>Days of Supply, Write-off %, Peak:Avg</td><td>Daily</td></tr>
+      <tr><td>CS_Cost_Metrics</td><td>Fulfillment Cost/Order, Dist Cost/Unit</td><td>Daily</td></tr>
+      <tr><td>CS_Return_Analysis</td><td>Return %, Return Transport Cost %</td><td>Daily</td></tr>
+    </table>
+  </div>
+
+  <h3>Information Marts — Star Schema Views</h3>
+  <div class="grid-2">
+    <div class="entity-box">
+      <div class="title fact">FACT_Order_Fulfillment</div>
+      <ul>
+        <li>Order_Key, Product_Key, Customer_Key</li>
+        <li>Location_Key, Date_Key, Vendor_Key</li>
+        <li>Order_Value, Fulfillment_Cost</li>
+        <li>Cycle_Time_Hours, Is_OTIF</li>
+        <li>Is_Perfect_Order, Is_Backorder</li>
+        <li>Backorder_Days, Backorder_Value</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title fact">FACT_Shipment</div>
+      <ul>
+        <li>Shipment_Key, Order_Key, Carrier_Key</li>
+        <li>Route_Key, Date_Key, Transport_Mode_Key</li>
+        <li>Weight, Volume, Distance_km</li>
+        <li>CO2_Emissions, Damage_Value</li>
+        <li>Is_On_Time_Arrival, Is_On_Time_Pickup</li>
+        <li>Loading_Minutes, Num_Stops</li>
+        <li>Capacity_Utilization_Pct</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title fact">FACT_Inventory_Daily</div>
+      <ul>
+        <li>Product_Key, Warehouse_Key, Date_Key</li>
+        <li>Inventory_Value, Quantity_On_Hand</li>
+        <li>Days_of_Supply, Write_Off_Value</li>
+        <li>Avg_Daily_Demand</li>
+      </ul>
+    </div>
+    <div class="entity-box">
+      <div class="title fact">FACT_Returns</div>
+      <ul>
+        <li>Return_Key, Order_Key, Customer_Key</li>
+        <li>Product_Key, Date_Key, Reason_Key</li>
+        <li>Return_Value, Return_Transport_Cost</li>
+        <li>Complaint_Category</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Early Alert Engine Design</h3>
+  <div class="alert-box">
+    <h4>How KPI Alerting Works on This Model</h4>
+    <p>The computed satellites in the business vault are the alerting source. Each CS table carries not just the current KPI value but also:</p>
+    <table>
+      <tr><th>Column</th><th>Purpose</th></tr>
+      <tr><td>kpi_value</td><td>Current calculated value</td></tr>
+      <tr><td>kpi_threshold_yellow</td><td>Warning threshold (configurable per org)</td></tr>
+      <tr><td>kpi_threshold_red</td><td>Critical threshold</td></tr>
+      <tr><td>kpi_trend_7d</td><td>7-day moving average — catches degradation before breach</td></tr>
+      <tr><td>kpi_trend_direction</td><td>IMPROVING / STABLE / DEGRADING</td></tr>
+      <tr><td>alert_status</td><td>GREEN / YELLOW / RED — computed from above</td></tr>
+    </table>
+    <p style="margin-top: 12px;">The key insight: alerting on <em>trend direction</em> catches problems days before they breach thresholds. If OTIF has been DEGRADING for 5 consecutive days, even at 96% (above the 95% red line), that's a yellow alert. This is "early intervention" made structural rather than ad-hoc.</p>
+  </div>
+</div>
+
+<!-- SECTION 6: EXTERNAL DATA -->
+<div id="external" class="section">
+  <h2>6. External Data Enrichment</h2>
+
+  <p>The activity says to add external data sources. Here are the ones that would genuinely improve analytics quality — not just "nice to have" additions:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3><span class="tag tag-green">Weather Data</span></h3>
+      <p><strong>Source:</strong> NOAA / OpenWeatherMap API</p>
+      <p><strong>Why:</strong> Weather events are the #1 external cause of delivery delays and demand spikes for pharmacies. Correlating OTIF drops with weather events separates systemic problems from Acts of God.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-green">Drug Shortage Alerts</span></h3>
+      <p><strong>Source:</strong> FDA Drug Shortages Database (ASHP)</p>
+      <p><strong>Why:</strong> Backorder KPIs can spike for reasons outside NewLife's control. If a drug is on the FDA shortage list, the backorder isn't a fulfillment failure — it's an industry constraint. Enriching backorder data with shortage status prevents false alarms.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-blue">Carrier Performance Benchmarks</span></h3>
+      <p><strong>Source:</strong> FreightWaves SONAR / DAT Freight</p>
+      <p><strong>Why:</strong> Knowing your carrier is at 88% on-time means nothing without context. If the industry average on that lane is 82%, you're outperforming. If it's 95%, you need a new carrier.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-blue">Carbon Emissions Factors</span></h3>
+      <p><strong>Source:</strong> EPA Emission Factors Hub / GLEC Framework</p>
+      <p><strong>Why:</strong> CO2 per km is a provided KPI but the calculation needs standard emission factors per vehicle type, fuel type, and load factor. Without this reference data, the number is unreliable.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-orange">Patient Demand Signals</span></h3>
+      <p><strong>Source:</strong> IQVIA / Prescription trend data</p>
+      <p><strong>Why:</strong> The Peak-to-Average Volume Ratio KPI needs demand forecasting context. Prescription trend data helps predict seasonal spikes (flu season, allergy season) so the warehouse can pre-position inventory.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag tag-orange">Regulatory Compliance Data</span></h3>
+      <p><strong>Source:</strong> DEA ARCOS (controlled substances), State pharmacy boards</p>
+      <p><strong>Why:</strong> For a D2P pharmacy, controlled substance tracking is non-negotiable. Enriching the model with regulatory classification determines which products need chain-of-custody tracking and temperature monitoring.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: NEXT ACTIONS -->
+<div id="next" class="section">
+  <h2>7. Recommendation & Next Actions</h2>
+
+  <div class="card card-highlight">
+    <h3>The Recommendation</h3>
+    <p>Build a <strong>Data Vault 2.0 integration layer</strong> with <strong>star schema information marts</strong> as the consumption layer. Deploy on a cloud data platform (Snowflake, Databricks, or Azure Synapse) with Lambda-style architecture: batch loads for historical data, near-real-time streaming for shipment events and order status changes.</p>
+    <p>This gives the supply chain lead what they need: a single dashboard showing all 30+ KPIs sliced by 17 dimensions, with trend-based early alerts that catch problems before they become crises.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Next Actions — Today</h3>
+      <p><strong>1.</strong> Inventory the source systems. List every system that touches an order from creation to delivery. Map which KPIs depend on which sources.</p>
+      <p><strong>2.</strong> Define business key resolution rules. When OMS says Order #12345 and WMS says Order #12345-A, are they the same order? This is the #1 blocker for integration.</p>
+      <p><strong>3.</strong> Set KPI thresholds with the supply chain lead. The alert engine is only as good as the thresholds. Get specific numbers, not "we'll figure it out later."</p>
+    </div>
+    <div class="card">
+      <h3>Next Actions — This Week</h3>
+      <p><strong>4.</strong> Build Hub and Link structures for the top 3 critical paths: Order→Fulfillment, Shipment→Transport, and Inventory→Warehouse.</p>
+      <p><strong>5.</strong> Stand up the first information mart (FACT_Order_Fulfillment) with OTIF as the proof-of-concept KPI. Show value in 2 weeks, not 6 months.</p>
+      <p><strong>6.</strong> Establish the data governance operating model: who owns each Hub? Who defines the business rules in the Business Vault?</p>
+    </div>
+  </div>
+
+  <div class="reasoning">
+    <h4>Why This Solution Wins the Group Activity</h4>
+    <p>Most teams will present a star schema. It's the obvious answer. But the activity specifically says the pharmacy has "several vendors" with "invoice discrepancies" — that's a multi-source integration problem, not a reporting problem. And it asks for a "modern analytics foundation" — which means extensibility, not just dashboards.</p>
+    <p>Data Vault + Star Schema views gives you both: the flexibility to handle messy reality (invoice conflicts, new vendor onboarding, Covid disruptions) AND the query performance for real-time dashboards and alerts. It's the architecture that doesn't make you choose between "correct" and "fast."</p>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo(0, document.querySelector('.nav').offsetTop);
+}
+</script>
+
+</body>
+</html>

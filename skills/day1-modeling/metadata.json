@@ -1,0 +1,33 @@
+{
+  "name": "day1-modeling",
+  "version": "1.0.0",
+  "description": "Expert data modeling advisor — designs Data Vault 2.0, Star Schema, 3NF, and AUDM models from business requirements",
+  "author": "wjlgatech",
+  "day": 1,
+  "tags": [
+    "data-modeling",
+    "data-vault",
+    "star-schema",
+    "3nf",
+    "audm",
+    "kpi",
+    "supply-chain",
+    "pharma"
+  ],
+  "commands": [
+    "design-model",
+    "choose-architecture",
+    "kpi-catalog",
+    "audit-vault",
+    "dimension-map"
+  ],
+  "references": [
+    "kpi-catalog-supply-chain.md",
+    "data-vault-2-patterns.md",
+    "newlife-pharmacy-patterns.md",
+    "architecture-comparison.md",
+    "modeling-principles.md"
+  ],
+  "status": "active",
+  "updated_at": "2024-11-01"
+}

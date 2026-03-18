@@ -1,0 +1,45 @@
+{
+  "name": "day2-data-management",
+  "version": "1.0.0",
+  "description": "Expert MDM, Data Quality, Governance, Lifecycle, and Security architect for enterprise and healthcare data platforms",
+  "author": "wjlgatech",
+  "day": 2,
+  "tags": [
+    "mdm",
+    "master-data",
+    "data-quality",
+    "governance",
+    "metadata",
+    "catalog",
+    "lifecycle",
+    "security",
+    "hipaa",
+    "gdpr",
+    "healthcare",
+    "compliance",
+    "zero-trust",
+    "fhir"
+  ],
+  "commands": [
+    "design-mdm",
+    "check-data-quality",
+    "governance-check",
+    "lifecycle-plan",
+    "security-review"
+  ],
+  "references": [
+    "references/mdm-patterns.md",
+    "references/dq-framework.md",
+    "references/regulatory-matrix.md",
+    "references/governance-model.md",
+    "references/lifecycle-tiers.md",
+    "references/metadata-types.md",
+    "references/security-patterns.md"
+  ],
+  "knowledge_base": [
+    "../../knowledge-base/healthcare-standards.md",
+    "../../knowledge-base/regulatory-compliance.md"
+  ],
+  "status": "active",
+  "updated_at": "2026-03-18"
+}
