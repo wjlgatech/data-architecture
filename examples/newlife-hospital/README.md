@@ -26,6 +26,12 @@
 
 9-tab interactive artifact answering all 8 activity questions end-to-end.
 
+| Day | Focus | Solution | Skills Demonstrated |
+|---|---|---|---|
+| **1** | Data Modeling | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day1-solution.html) | data-vault, dimensional-modeling, fact-dimensions, clinical-schemas |
+| **2** | Data Management | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day2-solution.html) | master-data, governance, data-quality, metadata-catalog, compliance, security-architecture |
+| **3** | Cloud Data & Technology | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day3-solution.html) | cloud-platform, lakehouse-architecture, fhir-api, multi-region, zero-trust, clinical-ai |
+
 ## Skills Demonstrated
 
 - `master-data` — MDM domain analysis, entity classification, architecture pattern selection
@@ -34,3 +40,9 @@
 - `metadata-catalog` — 4 metadata types, lifecycle automation, catalog tool recommendations
 - `compliance` — Multi-jurisdiction regulatory mapping, consent management, GDPR erasure workflow
 - `security-architecture` — Zero Trust, DevSecOps, field-level encryption, SIEM/SOAR/DLP/PAM
+- `cloud-platform` — Azure, AWS, GCP comparison; healthcare compliance certifications; multi-cloud strategy
+- `lakehouse-architecture` — Medallion pattern, Delta Lake, Bronze/Silver/Gold zones, ACID transactions
+- `fhir-api` — FHIR R4 resource design, SMART on FHIR OAuth, API SLAs, geo-load balancing
+- `multi-region` — Hub-and-spoke topology, data residency enforcement, GDPR/PIPL/DPDP/PDPA compliance
+- `zero-trust` — Identity verification, device compliance, network isolation, Private Endpoints
+- `clinical-ai` — Predictive models, NLP, model governance, FDA SaMD, GDPR Art. 22 enforcement

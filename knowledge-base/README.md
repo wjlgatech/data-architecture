@@ -13,7 +13,7 @@ Unlike skill-level `references/` folders (which contain patterns specific to one
 | `healthcare-standards.md` | HL7 FHIR R4, ICD-10/11, LOINC, SNOMED CT, NDC/ATC/RxNorm, CPT/HCPCS | day1, day2, day3+, day4+, day5+ |
 | `regulatory-compliance.md` | Global privacy law landscape (GDPR, HIPAA, PIPL, DPDP, PDPA, LGPD) — cross-skill | day2, day3+, day4+, day5+ |
 | `data-architecture-principles.md` | The 7 core data architecture principles (from DAS curriculum) | ALL skills |
-| `cloud-platform-patterns.md` | *(Day 3 contribution — coming)* | day3, day4, day5 |
+| `cloud-platform-patterns.md` | Azure service stack, Lakehouse/DW/Lake patterns, Medallion architecture, multi-region topology, Delta Lake, serverless vs provisioned | day3, day4, day5 |
 | `analytics-patterns.md` | *(Day 4 contribution — coming)* | day4, day5 |
 | `genai-data-patterns.md` | *(Day 5 contribution — coming)* | day5 |
 

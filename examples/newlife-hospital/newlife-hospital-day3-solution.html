@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewLife Hospital – Day 3: Cloud Data & Technology</title>
+<style>
+  :root {
+    --purple: #6B2D8B;
+    --purple-light: #9B59B6;
+    --purple-dark: #4A1A6B;
+    --azure: #0078D4;
+    --azure-light: #50A8E4;
+    --teal: #00897B;
+    --gold: #F39C12;
+    --green: #27AE60;
+    --red: #E74C3C;
+    --orange: #E67E22;
+    --gray: #F8F9FA;
+    --dark: #2C3E50;
+    --border: #E0E0E0;
+    --success: #D5F5E3;
+    --warning: #FEF9E7;
+    --danger: #FDEDEC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F5F5F5; color: var(--dark); line-height: 1.6; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--purple-dark) 0%, var(--azure) 100%);
+    color: white; padding: 28px 40px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { font-size: 1.7rem; font-weight: 700; }
+  .header .badge {
+    background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 20px; padding: 6px 18px; font-size: 0.85rem; font-weight: 600;
+  }
+  .header .subtitle { font-size: 0.95rem; opacity: 0.85; margin-top: 4px; }
+
+  /* Tabs */
+  .tabs { display: flex; flex-wrap: wrap; background: white; border-bottom: 3px solid var(--purple); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .tab {
+    padding: 12px 16px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+    color: #666; border-bottom: 3px solid transparent; margin-bottom: -3px;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .tab:hover { color: var(--purple); background: #F9F4FF; }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); background: #F9F4FF; }
+
+  /* Content */
+  .content { display: none; padding: 32px 40px; max-width: 1200px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  /* Cards */
+  .card { background: white; border-radius: 10px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card-header { font-size: 1.05rem; font-weight: 700; color: var(--purple); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .card-azure { border-left: 4px solid var(--azure); }
+  .card-purple { border-left: 4px solid var(--purple); }
+  .card-teal { border-left: 4px solid var(--teal); }
+  .card-gold { border-left: 4px solid var(--gold); }
+  .card-green { border-left: 4px solid var(--green); }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { background: var(--purple); color: white; padding: 10px 12px; text-align: left; font-size: 0.8rem; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #FAFAFA; }
+  tr:hover td { background: #F3EEF8; }
+  th:first-child { border-radius: 6px 0 0 0; }
+  th:last-child { border-radius: 0 6px 0 0; }
+  .th-azure { background: var(--azure); }
+  .th-teal { background: var(--teal); }
+
+  /* Badges */
+  .badge-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; }
+  .badge-azure { background: #D0E8F8; color: var(--azure); }
+  .badge-purple { background: #EDE0F5; color: var(--purple); }
+  .badge-green { background: var(--success); color: var(--green); }
+  .badge-gold { background: #FEF3CD; color: #B7770D; }
+  .badge-red { background: var(--danger); color: var(--red); }
+  .badge-teal { background: #E0F2F1; color: var(--teal); }
+
+  /* Callouts */
+  .callout { padding: 14px 18px; border-radius: 8px; margin: 14px 0; font-size: 0.88rem; }
+  .callout-azure { background: #EFF7FF; border-left: 4px solid var(--azure); }
+  .callout-purple { background: #F5EEF8; border-left: 4px solid var(--purple); }
+  .callout-green { background: var(--success); border-left: 4px solid var(--green); }
+  .callout-gold { background: var(--warning); border-left: 4px solid var(--gold); }
+  .callout-red { background: var(--danger); border-left: 4px solid var(--red); }
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  /* Metric Tiles */
+  .metric-tile { background: white; border-radius: 10px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-top: 4px solid var(--azure); }
+  .metric-tile .num { font-size: 2rem; font-weight: 800; color: var(--azure); }
+  .metric-tile .label { font-size: 0.78rem; color: #666; margin-top: 4px; }
+  .metric-purple { border-top-color: var(--purple); }
+  .metric-purple .num { color: var(--purple); }
+  .metric-teal { border-top-color: var(--teal); }
+  .metric-teal .num { color: var(--teal); }
+  .metric-gold { border-top-color: var(--gold); }
+  .metric-gold .num { color: var(--gold); }
+
+  /* Architecture Diagram */
+  .arch-diagram { background: #0A0E2A; border-radius: 12px; padding: 24px; margin: 18px 0; font-family: 'Courier New', monospace; font-size: 0.75rem; color: #E0E0E0; overflow-x: auto; line-height: 1.7; }
+  .arch-layer { margin-bottom: 10px; }
+  .arch-label { color: #7EC8E3; font-weight: bold; }
+  .arch-box { color: #A8E6CF; }
+  .arch-arrow { color: #FFD700; }
+  .arch-note { color: #C0C0C0; font-style: italic; }
+
+  /* Medallion layers */
+  .bronze { background: #CD7F32; color: white; padding: 10px 14px; border-radius: 8px; }
+  .silver { background: #9E9E9E; color: white; padding: 10px 14px; border-radius: 8px; }
+  .gold-layer { background: #DAA520; color: white; padding: 10px 14px; border-radius: 8px; }
+
+  /* Step flow */
+  .step-flow { display: flex; gap: 0; margin: 16px 0; }
+  .step { flex: 1; padding: 12px 10px; text-align: center; font-size: 0.78rem; font-weight: 600; position: relative; }
+  .step:not(:last-child)::after { content: '▶'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); color: var(--purple); font-size: 1rem; z-index: 1; }
+  .step-1 { background: #E8F4FD; color: var(--azure); border: 2px solid var(--azure); border-radius: 6px 0 0 6px; }
+  .step-2 { background: #EDE0F5; color: var(--purple); border: 2px solid var(--purple); border-top: 2px solid var(--purple); border-bottom: 2px solid var(--purple); border-left: none; border-right: none; }
+  .step-3 { background: #E0F7F4; color: var(--teal); border: 2px solid var(--teal); border-left: none; border-right: none; }
+  .step-4 { background: #FEF9E7; color: var(--gold); border: 2px solid var(--gold); border-left: none; border-right: none; }
+  .step-5 { background: #EAFAF1; color: var(--green); border: 2px solid var(--green); border-radius: 0 6px 6px 0; border-left: none; }
+
+  /* RAG */
+  .rag-g { color: var(--green); font-weight: 700; }
+  .rag-a { color: var(--gold); font-weight: 700; }
+  .rag-r { color: var(--red); font-weight: 700; }
+
+  /* SLA */
+  .sla-box { border: 2px solid; border-radius: 8px; padding: 12px 16px; text-align: center; }
+  .sla-azure { border-color: var(--azure); background: #EFF7FF; }
+  .sla-purple { border-color: var(--purple); background: #F5EEF8; }
+  .sla-teal { border-color: var(--teal); background: #E0F2F1; }
+  .sla-num { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+  .sla-label { font-size: 0.75rem; color: #555; }
+
+  /* Section labels */
+  .section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 8px; }
+
+  h2 { font-size: 1.4rem; color: var(--purple-dark); margin-bottom: 6px; }
+  h3 { font-size: 1rem; color: var(--purple); margin-bottom: 8px; font-weight: 700; }
+  h4 { font-size: 0.9rem; color: var(--dark); margin-bottom: 6px; font-weight: 600; }
+  p { margin-bottom: 10px; font-size: 0.88rem; }
+  ul { padding-left: 18px; margin-bottom: 10px; }
+  li { font-size: 0.86rem; margin-bottom: 4px; }
+  code { background: #F0F0F0; padding: 2px 5px; border-radius: 3px; font-size: 0.8rem; font-family: 'Courier New', monospace; color: var(--purple); }
+  strong { color: var(--dark); }
+
+  .q-label { display: inline-block; background: var(--purple); color: white; padding: 3px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; }
+  .answer-key { background: linear-gradient(135deg, #F0FFF4, #E8F4FD); border: 2px solid var(--green); border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; font-size: 0.88rem; }
+  .answer-key strong { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🏥 NewLife Hospital — Day 3: Cloud Data &amp; Technology</h1>
+    <div class="subtitle">Data Architect School · Architecting a better future in healthcare · Cloud Platform Design</div>
+  </div>
+  <div class="badge">☁️ DAY 03 / 05</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">📋 Overview</div>
+  <div class="tab" onclick="showTab('q1')">Q1 Cloud Platform</div>
+  <div class="tab" onclick="showTab('q2')">Q2 Lakehouse Architecture</div>
+  <div class="tab" onclick="showTab('q3')">Q3 Data Ingestion</div>
+  <div class="tab" onclick="showTab('q4')">Q4 Storage Zones</div>
+  <div class="tab" onclick="showTab('q5')">Q5 FHIR APIs</div>
+  <div class="tab" onclick="showTab('q6')">Q6 Multi-Region Design</div>
+  <div class="tab" onclick="showTab('q7')">Q7 Cloud Security</div>
+  <div class="tab" onclick="showTab('q8')">Q8 Analytics &amp; AI</div>
+</div>
+
+<!-- ============================================================ OVERVIEW ============================================================ -->
+<div id="overview" class="content active">
+  <h2>Cloud Data &amp; Technology — Case Study Overview</h2>
+  <p style="color:#555; margin-bottom:20px;">NewLife Hospital is modernising its global data platform on cloud. This solution architects the end-to-end cloud data strategy across 300 hospitals and 90+ countries.</p>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="metric-tile"><div class="num">300</div><div class="label">Global Hospitals</div></div>
+    <div class="metric-tile metric-purple"><div class="num">90+</div><div class="label">Countries</div></div>
+    <div class="metric-tile metric-teal"><div class="num">200M+</div><div class="label">Patients</div></div>
+    <div class="metric-tile metric-gold"><div class="num">24/7</div><div class="label">Physician Access SLA</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-azure">
+      <div class="card-header">☁️ Day 3 Scope: Cloud Data &amp; Technology</div>
+      <table>
+        <tr><th>Question</th><th>Topic</th></tr>
+        <tr><td><strong>Q1</strong></td><td>Cloud Platform Selection &amp; Justification</td></tr>
+        <tr><td><strong>Q2</strong></td><td>Cloud Lakehouse Architecture (Medallion)</td></tr>
+        <tr><td><strong>Q3</strong></td><td>Data Ingestion Pipelines (Batch + Streaming)</td></tr>
+        <tr><td><strong>Q4</strong></td><td>Cloud Storage Zones &amp; Data Lakes</td></tr>
+        <tr><td><strong>Q5</strong></td><td>FHIR API Design for Physician Access</td></tr>
+        <tr><td><strong>Q6</strong></td><td>Multi-Region Architecture &amp; Data Residency</td></tr>
+        <tr><td><strong>Q7</strong></td><td>Cloud Security &amp; HIPAA/GDPR Compliance</td></tr>
+        <tr><td><strong>Q8</strong></td><td>Analytics &amp; AI Platform on Cloud</td></tr>
+      </table>
+    </div>
+    <div class="card card-purple">
+      <div class="card-header">🏗️ Target Cloud Architecture Summary</div>
+      <div class="arch-diagram" style="padding:16px; font-size:0.72rem;">
+<span class="arch-label">GLOBAL CLOUD PLATFORM: Microsoft Azure</span>
+<br>
+┌─────────────────────────────────────────────┐
+│  <span class="arch-box">CONSUME</span>     Power BI · FHIR API · Synapse │
+│  <span class="arch-box">SERVE</span>       Gold Zone (curated, HL7-FHIR) │
+│  <span class="arch-box">TRANSFORM</span>   Silver Zone (MDM golden records)│
+│  <span class="arch-box">INGEST</span>      Bronze Zone (raw landing)      │
+│  <span class="arch-box">SOURCE</span>      EHR · HL7 · DICOM · IoT · Lab │
+└─────────────────────────────────────────────┘
+<br>
+<span class="arch-label">MULTI-REGION:</span> US Hub + EU Node + APAC Node
+<span class="arch-label">SECURITY:</span>    Zero Trust + Private Link + RBAC
+<span class="arch-label">COMPLIANCE:</span>  HIPAA BAA + GDPR + PIPL + PDPA
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-teal">
+    <div class="card-header">🔗 Day 1–3 Architecture Continuity</div>
+    <div class="grid-3">
+      <div>
+        <div class="section-label">Day 1 — Data Modeling</div>
+        <div style="background:#F5EEF8; border-radius:6px; padding:10px; font-size:0.82rem;">
+          Data Vault 2.0 in Bronze/Silver<br>
+          Star Schema in Gold<br>
+          Clinical Hub &amp; Satellite patterns<br>
+          <span class="badge-pill badge-purple">Feeds lakehouse schema</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Day 2 — Data Management</div>
+        <div style="background:#E0F2F1; border-radius:6px; padding:10px; font-size:0.82rem;">
+          MDM golden records in Silver Zone<br>
+          DQ rules enforced at ingest<br>
+          Governance policies in Azure Purview<br>
+          <span class="badge-pill badge-teal">Runs on cloud platform</span>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Day 3 — Cloud Platform ← YOU ARE HERE</div>
+        <div style="background:#EFF7FF; border-radius:6px; padding:10px; font-size:0.82rem;">
+          Lakehouse runs the models &amp; MDM<br>
+          Streaming enables real-time care<br>
+          Multi-region enables global scale<br>
+          <span class="badge-pill badge-azure">Enables Days 4 &amp; 5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ Q1: CLOUD PLATFORM ============================================================ -->
+<div id="q1" class="content">
+  <span class="q-label">QUESTION 1</span>
+  <h2>Cloud Platform Selection</h2>
+  <p>Which cloud provider would you recommend for NewLife Hospital's global data platform, and why?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Microsoft Azure as primary cloud, with AWS as secondary for specific APAC markets. Azure's healthcare-specific services, global compliance certifications, and existing Microsoft ecosystem make it the dominant choice for a 90-country healthcare enterprise.</div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="card card-azure">
+      <div class="card-header">☁️ Azure (Primary) ✅</div>
+      <div class="badge-pill badge-green" style="margin-bottom:10px;">RECOMMENDED</div>
+      <ul>
+        <li><strong>Azure Healthcare APIs</strong> — FHIR R4 native, purpose-built for clinical data</li>
+        <li><strong>HIPAA BAA</strong> — signed Business Associate Agreement across 100+ services</li>
+        <li><strong>90+ compliance certifications</strong> — GDPR, ISO 27001, HITRUST, SOC 2</li>
+        <li><strong>Microsoft 365 integration</strong> — Teams for clinical workflows</li>
+        <li><strong>Azure Synapse + Fabric</strong> — unified analytics platform</li>
+        <li><strong>60+ regions</strong> — broadest global coverage</li>
+        <li><strong>Azure Private Link</strong> — network isolation for PHI</li>
+        <li><strong>Purview</strong> — healthcare data governance built-in</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid #FF9900;">
+      <div class="card-header" style="color:#FF9900;">🟠 AWS (Secondary)</div>
+      <div class="badge-pill badge-gold" style="margin-bottom:10px;">APAC ONLY</div>
+      <ul>
+        <li><strong>AWS HealthLake</strong> — FHIR data store, strong in APAC</li>
+        <li><strong>More local zones</strong> — Indonesia, Thailand, India presence</li>
+        <li><strong>Amazon Comprehend Medical</strong> — NLP for clinical notes</li>
+        <li><strong>Strong in Singapore/Tokyo</strong> — PDPA / APPI compliance</li>
+        <li>Higher operational complexity for multi-cloud</li>
+        <li>Harder to integrate with Azure MDM backbone</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid #4285F4;">
+      <div class="card-header" style="color:#4285F4;">🔵 GCP (Not Recommended)</div>
+      <div class="badge-pill badge-red" style="margin-bottom:10px;">EXCLUDED</div>
+      <ul>
+        <li><strong>Cloud Healthcare API</strong> — capable but less mature</li>
+        <li><strong>Fewer compliance certs</strong> — limited HIPAA BAA coverage</li>
+        <li><strong>Smaller regional footprint</strong> — fewer sovereignty zones</li>
+        <li><strong>Weaker healthcare ecosystem</strong> — fewer ISV partners</li>
+        <li>BigQuery is strong for analytics but no advantage over Synapse in healthcare context</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-azure">
+    <div class="card-header">🧰 Azure Service Stack for NewLife Hospital</div>
+    <table>
+      <tr><th>Layer</th><th>Azure Service</th><th>Purpose</th><th>Healthcare Relevance</th></tr>
+      <tr><td><strong>Ingestion</strong></td><td>Azure Data Factory</td><td>Batch ETL from 300 hospital EHRs</td><td>HL7 v2 / FHIR connectors built-in</td></tr>
+      <tr><td><strong>Streaming</strong></td><td>Azure Event Hubs</td><td>Real-time vitals, IoMT, ADT feeds</td><td>HIPAA-compliant message bus</td></tr>
+      <tr><td><strong>Storage</strong></td><td>Azure Data Lake Gen2</td><td>Bronze / Silver / Gold zones</td><td>Hierarchical namespace, RBAC, encryption</td></tr>
+      <tr><td><strong>Processing</strong></td><td>Azure Databricks</td><td>Spark-based transformation &amp; ML</td><td>Delta Lake, FHIR normalization</td></tr>
+      <tr><td><strong>Analytics</strong></td><td>Azure Synapse Analytics</td><td>SQL + Spark unified analytics</td><td>Clinical data warehouse, population health</td></tr>
+      <tr><td><strong>FHIR API</strong></td><td>Azure Health Data Services</td><td>FHIR R4 API for physician apps</td><td>SMART on FHIR OAuth 2.0 auth</td></tr>
+      <tr><td><strong>MDM / DQ</strong></td><td>Azure Purview</td><td>Data catalog, lineage, DQ policies</td><td>PHI classification, data stewardship</td></tr>
+      <tr><td><strong>Security</strong></td><td>Azure Defender for Cloud</td><td>Threat protection, compliance score</td><td>HIPAA / GDPR control mapping</td></tr>
+      <tr><td><strong>Identity</strong></td><td>Azure AD / Entra ID</td><td>Zero Trust identity &amp; MFA</td><td>RBAC for clinical roles, Conditional Access</td></tr>
+      <tr><td><strong>BI / Viz</strong></td><td>Power BI Premium</td><td>Clinical dashboards, exec reporting</td><td>Row-level security for PHI</td></tr>
+      <tr><td><strong>AI / ML</strong></td><td>Azure Machine Learning</td><td>Predictive models, NLP, imaging AI</td><td>FDA-regulated AI model governance</td></tr>
+      <tr><td><strong>Networking</strong></td><td>Azure Private Link + VNet</td><td>Network isolation for all data services</td><td>PHI never traverses public internet</td></tr>
+    </table>
+  </div>
+
+  <div class="callout callout-gold">
+    <strong>⚠️ Multi-Cloud Trap to Avoid</strong>
+    Don't architect multi-cloud for the sake of it. Each cloud hop adds latency, egress cost, and attack surface for PHI. Use Azure as the primary backbone; bring in AWS only for specific APAC regions where Azure's compliance footprint is weaker. Use Azure Arc to manage any non-Azure workloads from a single control plane.
+  </div>
+</div>
+
+<!-- ============================================================ Q2: LAKEHOUSE ARCHITECTURE ============================================================ -->
+<div id="q2" class="content">
+  <span class="q-label">QUESTION 2</span>
+  <h2>Cloud Lakehouse Architecture</h2>
+  <p>Design the cloud data lakehouse architecture for NewLife Hospital's unified health information system.</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Medallion (Bronze → Silver → Gold) Lakehouse on Azure Data Lake Gen2 + Databricks Delta Lake, with Data Vault 2.0 in Silver and Star Schema in Gold. This architecture handles the 200M patient scale while enabling both real-time care and population health analytics.</div>
+
+  <div class="card card-purple">
+    <div class="card-header">🏗️ Medallion Architecture — Full Stack</div>
+    <div class="arch-diagram">
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════════════</span>
+<span class="arch-label">  NEWLIFE HOSPITAL — HEALTHCARE LAKEHOUSE (AZURE DATABRICKS + ADLS GEN2)</span>
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════════════</span>
+
+<span class="arch-label">SOURCE SYSTEMS (300 hospitals × 90+ countries)</span>
+┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐
+│  Epic /  │  │  HL7 v2  │  │  DICOM   │  │  IoMT    │  │  Lab /   │
+│  Cerner  │  │  ADT/ORU │  │ Imaging  │  │  Vitals  │  │  Pharmacy│
+│   EHR    │  │  Messages│  │  PACS    │  │  Devices │  │  LIS     │
+└────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘
+     │              │              │              │              │
+     └──────────────┴──────────────┴──────────────┴──────────────┘
+                                   │
+            ┌──────────────────────┼──────────────────────┐
+            │  INGESTION LAYER     │                       │
+     ┌──────▼──────┐        ┌──────▼──────┐        ┌──────▼──────┐
+     │ ADF Batch   │        │ Event Hubs  │        │ ADF FHIR    │
+     │ (nightly)   │        │ (real-time) │        │ Connector   │
+     └──────┬──────┘        └──────┬──────┘        └──────┬──────┘
+            └──────────────────────┼──────────────────────┘
+                                   │
+<span class="arch-label">══════════════════════ BRONZE ZONE (Raw Landing) ══════════════════════════</span>
+│  <span class="arch-box">adls://bronze/</span>   Raw, immutable, append-only, as-received                      │
+│  Format: Parquet (structured) │ JSON (HL7 v2) │ DICOM (imaging refs)         │
+│  Retention: 90 days hot → archive per jurisdiction                           │
+│  Schema: none enforced (schema-on-read)                                      │
+
+<span class="arch-label">══════════════════════ SILVER ZONE (Conform + MDM) ════════════════════════</span>
+│  <span class="arch-box">adls://silver/</span>   Cleaned, validated, normalized to FHIR R4                     │
+│  Schema: Data Vault 2.0 Hubs (Patient, Encounter, Drug, Facility)            │
+│  MDM: Golden Patient Record (MPI) · Golden Drug · Golden Facility            │
+│  DQ: 7-dimension checks enforced by Great Expectations rules                 │
+│  Format: Delta Lake (ACID, time-travel, Z-ordering)                          │
+│  Partitioning: country_code / year / month                                   │
+
+<span class="arch-label">══════════════════════ GOLD ZONE (Analytics-Ready) ════════════════════════</span>
+│  <span class="arch-box">adls://gold/</span>     Aggregated, de-identified, domain-specific                   │
+│  Schema: Star Schema (Fact_Encounter, Dim_Patient, Dim_Drug, Dim_Date)       │
+│  Domains: Clinical · Financial · Operational · Population Health             │
+│  De-identification: Safe Harbor or Expert Determination per jurisdiction     │
+│  Format: Delta Lake + Parquet for BI tool connectivity                       │
+
+<span class="arch-label">══════════════════════ CONSUMPTION LAYER ══════════════════════════════════</span>
+│  <span class="arch-box">APIs:</span>      Azure Health Data Services (FHIR R4) — physician apps             │
+│  <span class="arch-box">BI:</span>        Power BI Premium (RLS) — clinical &amp; exec dashboards              │
+│  <span class="arch-box">Analytics:</span> Azure Synapse (SQL on Gold) — population health queries           │
+│  <span class="arch-box">AI/ML:</span>     Azure ML (Databricks Feature Store) — predictive models           │
+<span class="arch-label">═══════════════════════════════════════════════════════════════════════════════</span>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="border-top:6px solid #CD7F32;">
+      <div class="card-header" style="color:#8B4513;">🥉 BRONZE — Raw Landing</div>
+      <p style="font-size:0.82rem;"><strong>Storage:</strong> ADLS Gen2, Parquet/JSON/HL7</p>
+      <p style="font-size:0.82rem;"><strong>Catalog:</strong> Auto-schema discovery via Purview</p>
+      <p style="font-size:0.82rem;"><strong>Access:</strong> Data Engineers only</p>
+      <p style="font-size:0.82rem;"><strong>Latency:</strong> &lt;5 min batch, &lt;30s streaming</p>
+      <p style="font-size:0.82rem;"><strong>Key rule:</strong> NEVER modify raw records — append only</p>
+    </div>
+    <div class="card" style="border-top:6px solid #9E9E9E;">
+      <div class="card-header" style="color:#616161;">🥈 SILVER — Conformed &amp; MDM</div>
+      <p style="font-size:0.82rem;"><strong>Storage:</strong> Delta Lake, FHIR-normalized</p>
+      <p style="font-size:0.82rem;"><strong>MDM:</strong> Patient dedup, drug normalisation</p>
+      <p style="font-size:0.82rem;"><strong>DQ:</strong> Great Expectations suite per domain</p>
+      <p style="font-size:0.82rem;"><strong>Access:</strong> Data Engineers + Data Scientists</p>
+      <p style="font-size:0.82rem;"><strong>Key rule:</strong> Only golden records, no PHI to Gold without governance approval</p>
+    </div>
+    <div class="card" style="border-top:6px solid #DAA520;">
+      <div class="card-header" style="color:#8B6914;">🥇 GOLD — Analytics-Ready</div>
+      <p style="font-size:0.82rem;"><strong>Storage:</strong> Delta Lake + Star Schema</p>
+      <p style="font-size:0.82rem;"><strong>De-ID:</strong> Safe Harbor for research use</p>
+      <p style="font-size:0.82rem;"><strong>BI:</strong> Power BI DirectQuery with RLS</p>
+      <p style="font-size:0.82rem;"><strong>Access:</strong> Analysts, Clinicians (via FHIR), Executives</p>
+      <p style="font-size:0.82rem;"><strong>Key rule:</strong> Country-specific Gold zones for data residency</p>
+    </div>
+  </div>
+
+  <div class="callout callout-azure">
+    <strong>💡 Why Delta Lake over standard Parquet?</strong>
+    Healthcare data has constant late-arriving updates (amended diagnoses, corrected lab values, post-discharge coding). Delta Lake gives you ACID transactions, time-travel (audit who changed what when), and schema evolution without breaking downstream pipelines — exactly what HIPAA audit trails require.
+  </div>
+</div>
+
+<!-- ============================================================ Q3: DATA INGESTION ============================================================ -->
+<div id="q3" class="content">
+  <span class="q-label">QUESTION 3</span>
+  <h2>Data Ingestion Pipelines</h2>
+  <p>How would you design the data ingestion pipelines to capture clinical data from 300 hospitals across 90+ countries?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Dual-mode ingestion — Azure Data Factory for nightly batch (EHR snapshots, billing, lab results) + Azure Event Hubs for real-time streaming (vitals, admissions, alerts). Local hospital-side connectors translate HL7 v2 / FHIR R4 before data leaves the facility.</div>
+
+  <div class="card card-azure">
+    <div class="card-header">🔄 Ingestion Architecture — Batch + Streaming</div>
+    <div class="arch-diagram">
+<span class="arch-label">BATCH PATH (Nightly/Hourly — EHR snapshots, Lab, Billing)</span>
+Hospital EHR ──► HL7 v2 Adapter ──► ADF Self-Hosted IR ──► ADLS Bronze
+    (Epic/Cerner)   (Mirth Connect)   (hospital network)   (country zone)
+         │                                  │
+         └─── VPN / ExpressRoute ───────────┘
+              (private, encrypted,
+               no PHI on public internet)
+
+<span class="arch-label">STREAMING PATH (Real-time — Vitals, ADT, Alerts, IoMT)</span>
+Bedside IoT ──► Azure IoT Hub ──► Event Hubs ──► Databricks Streaming ──► Silver
+    Monitors      (device mgmt)    (partitioned     (Structured Streaming    (real-time
+    Ventilators                     by country)      + DQ validation)        golden record)
+
+<span class="arch-label">FHIR PUSH PATH (Modern EHRs — FHIR R4 native)</span>
+SMART-enabled ──► Azure API Mgmt ──► Azure Health Data Services ──► Silver
+     EHR             (auth, rate         (FHIR R4 store,              (FHIR
+  (Epic 2021+)        limiting)          de-ID, consent)              normalized)
+
+<span class="arch-label">IMAGING PATH (DICOM — CT, MRI, X-Ray)</span>
+PACS System ──► DICOM Adapter ──► Azure Health Data Services ──► Bronze
+  (Radiology)    (regional)         (DICOM service)              (image refs)
+                                     [stores metadata only;
+                                      image blobs in ADLS]
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">📦 Batch Ingestion — Azure Data Factory</div>
+      <table>
+        <tr><th>Source Type</th><th>Connector</th><th>Frequency</th><th>Volume Est.</th></tr>
+        <tr><td>Epic / Cerner EHR</td><td>HL7 v2 / FHIR R4</td><td>Every 4 hrs</td><td>2M records/day</td></tr>
+        <tr><td>Lab Systems (LIS)</td><td>HL7 ORU messages</td><td>Hourly</td><td>500K results/day</td></tr>
+        <tr><td>Pharmacy (LIS)</td><td>NDC + RxNorm codes</td><td>Every 6 hrs</td><td>300K orders/day</td></tr>
+        <tr><td>Billing / Claims</td><td>HL7 837P / X12</td><td>Daily</td><td>100K claims/day</td></tr>
+        <tr><td>HR / Staff</td><td>REST API</td><td>Daily</td><td>50K records/day</td></tr>
+        <tr><td>Reference Data</td><td>ICD-10, LOINC CSV</td><td>Quarterly</td><td>Millions of codes</td></tr>
+      </table>
+      <div class="callout callout-purple" style="margin-top:12px;">
+        <strong>Self-Hosted Integration Runtime (SHIR)</strong> deployed within each hospital's network. PHI never leaves the hospital on public internet — it traverses ExpressRoute or Site-to-Site VPN.
+      </div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">⚡ Streaming Ingestion — Azure Event Hubs</div>
+      <table>
+        <tr><th>Stream Source</th><th>Protocol</th><th>Latency</th><th>Throughput</th></tr>
+        <tr><td>Vital signs monitors</td><td>MQTT / AMQP</td><td>&lt;5 sec</td><td>1M events/min</td></tr>
+        <tr><td>ADT (Admit/Discharge)</td><td>HL7 ADT^A01</td><td>&lt;30 sec</td><td>10K events/hr</td></tr>
+        <tr><td>Medication administration</td><td>HL7 RAS</td><td>&lt;1 min</td><td>100K/hr</td></tr>
+        <tr><td>Nurse call / alerts</td><td>REST webhook</td><td>&lt;2 sec</td><td>50K/hr</td></tr>
+        <tr><td>Wearable IoMT</td><td>Azure IoT Hub</td><td>&lt;10 sec</td><td>5M events/hr</td></tr>
+      </table>
+      <div class="callout callout-green" style="margin-top:12px;">
+        <strong>Databricks Structured Streaming</strong> processes Event Hubs partitions, applies DQ rules, runs MPI matching, and writes to Delta Lake Silver zone with exactly-once semantics.
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">🛡️ Ingestion DQ Gates — Enforce at the Door</div>
+    <div class="step-flow">
+      <div class="step step-1">1. Schema<br>Validation<br><small>HL7/FHIR conformance</small></div>
+      <div class="step step-2">2. Completeness<br>Check<br><small>Required fields present</small></div>
+      <div class="step step-3">3. Deduplication<br>Gate<br><small>MPI fingerprint match</small></div>
+      <div class="step step-4">4. Jurisdiction<br>Tag<br><small>country_code + consent</small></div>
+      <div class="step step-5">5. Route to<br>Bronze Zone<br><small>Country partition</small></div>
+    </div>
+    <p style="font-size:0.82rem; color:#666; margin-top:8px;">Records failing schema validation or missing mandatory PHI fields are quarantined to <code>bronze/quarantine/</code> and trigger a Data Steward alert in Azure Purview. They are never silently dropped.</p>
+  </div>
+</div>
+
+<!-- ============================================================ Q4: STORAGE ZONES ============================================================ -->
+<div id="q4" class="content">
+  <span class="q-label">QUESTION 4</span>
+  <h2>Cloud Storage Zones &amp; Data Lake Design</h2>
+  <p>Design the cloud storage zones for NewLife Hospital's global data platform.</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Azure Data Lake Storage Gen2 with Hierarchical Namespace, structured in Bronze/Silver/Gold zones, with country-level partitioning to enforce data residency. Delta Lake for ACID compliance. Tiered storage (Hot → Cool → Archive) for cost optimisation.</div>
+
+  <div class="card card-azure">
+    <div class="card-header">🗂️ ADLS Gen2 Folder Structure</div>
+    <div class="arch-diagram" style="font-size:0.77rem;">
+<span class="arch-label">adls://newlife-datalake/</span>
+│
+├── <span class="arch-box">bronze/</span>                          <span class="arch-note">← Raw landing (immutable)</span>
+│   ├── ehr/{country_code}/{year}/{month}/{day}/
+│   ├── lab/{country_code}/{year}/{month}/{day}/
+│   ├── imaging/{country_code}/{modality}/{year}/
+│   ├── streaming/{country_code}/{year}/{month}/{day}/{hour}/
+│   └── quarantine/{reason}/{timestamp}/
+│
+├── <span class="arch-box">silver/</span>                          <span class="arch-note">← Conformed + MDM (Delta Lake)</span>
+│   ├── patient/golden_records/{country_code}/   <span class="arch-note">← PHI, jurisdiction-scoped</span>
+│   ├── encounter/normalized/{country_code}/
+│   ├── drug/golden_records/                     <span class="arch-note">← Global, no PHI</span>
+│   ├── facility/golden_records/                 <span class="arch-note">← Global, no PHI</span>
+│   ├── dq_logs/{domain}/{year}/{month}/
+│   └── mpi/crosswalk/                           <span class="arch-note">← Global patient ID crosswalk</span>
+│
+├── <span class="arch-box">gold/</span>                            <span class="arch-note">← Analytics-ready (De-ID)</span>
+│   ├── clinical/                                <span class="arch-note">← De-identified, global</span>
+│   │   ├── fact_encounter/
+│   │   ├── fact_lab_result/
+│   │   └── fact_medication_administration/
+│   ├── financial/{country_code}/
+│   ├── operational/{facility_id}/
+│   └── population_health/                       <span class="arch-note">← Aggregated, no PHI</span>
+│
+├── <span class="arch-box">research/</span>                        <span class="arch-note">← Expert-determined de-ID</span>
+│   └── {study_id}/{approved_dataset}/
+│
+└── <span class="arch-box">metadata/</span>                        <span class="arch-note">← Purview catalog, lineage</span>
+    ├── schemas/
+    ├── data_contracts/
+    └── lineage/
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">💾 Storage Tiering Strategy</div>
+      <table>
+        <tr><th>Tier</th><th>Azure Tier</th><th>Data Age</th><th>Access SLA</th><th>Cost/TB/mo</th></tr>
+        <tr><td><strong>Hot</strong></td><td>ADLS Hot</td><td>0–30 days</td><td>&lt;200ms</td><td>~$23</td></tr>
+        <tr><td><strong>Warm</strong></td><td>ADLS Cool</td><td>30–90 days</td><td>&lt;2s</td><td>~$10</td></tr>
+        <tr><td><strong>Cold</strong></td><td>ADLS Cold</td><td>90–365 days</td><td>&lt;10s</td><td>~$4</td></tr>
+        <tr><td><strong>Archive</strong></td><td>Azure Archive</td><td>1–10 years</td><td>&lt;15 hrs rehydrate</td><td>~$1</td></tr>
+      </table>
+      <div class="callout callout-purple" style="margin-top:10px; font-size:0.8rem;">
+        <strong>Lifecycle Policy:</strong> Azure Blob Lifecycle Management automatically transitions data between tiers based on <code>last_modified</code> date. Bronze raw files → Cool at 30 days → Archive at 1 year. Gold analytical data stays Hot permanently.
+      </div>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">🔐 Storage Access Controls</div>
+      <table>
+        <tr><th>Zone</th><th>Access Control</th><th>Encryption</th></tr>
+        <tr><td>Bronze</td><td>Data Engineers only, no PHI read by analysts</td><td>AES-256 + CMK</td></tr>
+        <tr><td>Silver/patient</td><td>RBAC + ABAC: country_code must match</td><td>AES-256 + CMK</td></tr>
+        <tr><td>Silver/drug, facility</td><td>Data Engineers + Scientists</td><td>AES-256 server-managed</td></tr>
+        <tr><td>Gold/clinical</td><td>Analysts (de-ID enforced by policy)</td><td>AES-256 server-managed</td></tr>
+        <tr><td>Research</td><td>IRB-approved researchers only, time-limited SAS tokens</td><td>AES-256 + CMK</td></tr>
+      </table>
+      <div class="callout callout-green" style="margin-top:10px; font-size:0.8rem;">
+        <strong>CMK = Customer-Managed Keys</strong> in Azure Key Vault. NewLife Hospital holds the encryption keys — not Microsoft. This satisfies GDPR Art. 32 and HIPAA technical safeguards.
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">📐 Delta Lake — Why It Matters for Healthcare Storage</div>
+    <div class="grid-3">
+      <div style="background:#FEF9E7; border-radius:8px; padding:14px;">
+        <h4>⏱️ Time Travel</h4>
+        <p style="font-size:0.82rem;">Query the state of any patient record as of any point in time. Satisfies HIPAA audit trail and malpractice discovery requirements. <code>SELECT * FROM patient VERSION AS OF 2025-01-01</code></p>
+      </div>
+      <div style="background:#EFF7FF; border-radius:8px; padding:14px;">
+        <h4>🔄 ACID Transactions</h4>
+        <p style="font-size:0.82rem;">Late-arriving lab results or amended diagnoses are merged correctly without corrupting concurrent reads by physician apps. No dirty reads on PHI.</p>
+      </div>
+      <div style="background:#EAFAF1; border-radius:8px; padding:14px;">
+        <h4>📋 Schema Evolution</h4>
+        <p style="font-size:0.82rem;">When ICD-10 transitions to ICD-11 (or new HL7 fields arrive), Delta Lake handles schema changes without breaking downstream Power BI or Synapse queries.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ Q5: FHIR API DESIGN ============================================================ -->
+<div id="q5" class="content">
+  <span class="q-label">QUESTION 5</span>
+  <h2>FHIR API Design for Physician Access</h2>
+  <p>How would you design the APIs to give physicians 24/7 access to patient care applications across 300 hospitals?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Azure Health Data Services (FHIR R4) as the API layer, fronted by Azure API Management for authentication, rate limiting, and routing. SMART on FHIR OAuth 2.0 for physician identity. Geo-load-balanced across regional endpoints to guarantee sub-300ms response times globally.</div>
+
+  <div class="card card-azure">
+    <div class="card-header">🔌 FHIR API Architecture</div>
+    <div class="arch-diagram">
+<span class="arch-label">PHYSICIAN APP → API GATEWAY → FHIR SERVICE → DATA LAKE</span>
+
+Physician App ──► Azure API Mgmt ──► FHIR Auth ──► Azure Health Data ──► Silver Zone
+  (mobile/web)     │  (rate limit,       │           Services (FHIR R4)   (patient records)
+                   │   routing,          │           │
+                   │   WAF, DDoS)        │           ├── Patient resource
+                   │                     │           ├── Encounter resource
+                   │                SMART on FHIR    ├── Observation (vitals, labs)
+                   │                OAuth 2.0        ├── MedicationRequest
+                   │                Azure AD         ├── DiagnosticReport
+                   │                                 └── DocumentReference (DICOM)
+                   │
+                   ├── /fhir/r4/Patient/{id}           GET patient record
+                   ├── /fhir/r4/Encounter?patient={id} GET encounters
+                   ├── /fhir/r4/Observation?patient={id}&category=vital-signs
+                   ├── /fhir/r4/MedicationRequest?patient={id}&status=active
+                   └── /fhir/r4/$everything?patient={id} (full record bundle)
+
+<span class="arch-label">REGIONAL ENDPOINTS (geo-load-balanced via Azure Front Door)</span>
+  ├── api-us.newlife.health    → US FHIR Service (East US + West US)
+  ├── api-eu.newlife.health    → EU FHIR Service (West Europe + North Europe)
+  ├── api-apac.newlife.health  → APAC FHIR Service (Southeast Asia + Australia)
+  └── api-me.newlife.health    → Middle East FHIR Service (UAE North)
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">🔑 SMART on FHIR — Physician Authentication</div>
+      <table>
+        <tr><th>Step</th><th>Action</th><th>Technology</th></tr>
+        <tr><td>1</td><td>Physician opens patient app</td><td>iOS/Android/Web app</td></tr>
+        <tr><td>2</td><td>App requests auth code</td><td>SMART launch sequence</td></tr>
+        <tr><td>3</td><td>Redirect to Azure AD</td><td>OAuth 2.0 + OpenID Connect</td></tr>
+        <tr><td>4</td><td>MFA verification</td><td>Azure AD Authenticator</td></tr>
+        <tr><td>5</td><td>JWT token issued with scopes</td><td><code>patient/*.read</code> scope</td></tr>
+        <tr><td>6</td><td>API call with Bearer token</td><td>Azure API Management validates</td></tr>
+        <tr><td>7</td><td>FHIR service filters by patient_id</td><td>Consent &amp; RBAC enforcement</td></tr>
+        <tr><td>8</td><td>Patient record returned</td><td>FHIR R4 Bundle</td></tr>
+      </table>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">⚡ API SLAs — 24/7 Physician Access</div>
+      <div class="grid-2" style="gap:12px; margin-bottom:12px;">
+        <div class="sla-box sla-azure"><div class="sla-num" style="color:var(--azure);">99.99%</div><div class="sla-label">FHIR API Availability</div></div>
+        <div class="sla-box sla-purple"><div class="sla-num" style="color:var(--purple);">&lt;300ms</div><div class="sla-label">Patient Record P95</div></div>
+        <div class="sla-box sla-teal"><div class="sla-num" style="color:var(--teal);">&lt;2s</div><div class="sla-label">Full Record Bundle P95</div></div>
+        <div class="sla-box sla-azure"><div class="sla-num" style="color:var(--azure);">0</div><div class="sla-label">Unplanned Downtime / mo</div></div>
+      </div>
+      <div class="callout callout-green" style="font-size:0.8rem;">
+        <strong>Azure Front Door</strong> geo-routes API requests to the nearest healthy FHIR endpoint. If one region fails, traffic shifts to the next region in &lt;60 seconds. Active-Active across US, EU, APAC.
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">📋 FHIR Resource Design — Core Clinical Resources</div>
+    <table>
+      <tr><th>FHIR Resource</th><th>Maps To</th><th>Key Attributes</th><th>Update Frequency</th></tr>
+      <tr><td><code>Patient</code></td><td>Golden Patient Record (MPI)</td><td>identifier (MRN, national ID), name, DOB, address, contact</td><td>On admission / update</td></tr>
+      <tr><td><code>Encounter</code></td><td>Hospital visit / episode</td><td>status, class (inpatient/outpatient), period, reasonCode (ICD-10)</td><td>On admit/discharge</td></tr>
+      <tr><td><code>Observation</code></td><td>Vital signs, lab results</td><td>code (LOINC), value, unit (UCUM), effectiveDateTime</td><td>Streaming, &lt;5 min</td></tr>
+      <tr><td><code>MedicationRequest</code></td><td>Drug orders</td><td>medication (RxNorm), dosage, status, requester</td><td>On order / update</td></tr>
+      <tr><td><code>DiagnosticReport</code></td><td>Lab / radiology reports</td><td>code (LOINC), result (Observation refs), presentedForm</td><td>On report sign-off</td></tr>
+      <tr><td><code>AllergyIntolerance</code></td><td>Patient allergy record</td><td>code (SNOMED CT), criticality, verificationStatus</td><td>On update</td></tr>
+      <tr><td><code>Condition</code></td><td>Diagnosis / problem list</td><td>code (ICD-10/SNOMED), clinicalStatus, verificationStatus</td><td>On encounter close</td></tr>
+      <tr><td><code>Procedure</code></td><td>Surgical / clinical procedures</td><td>code (SNOMED CT / CPT), status, performer</td><td>On completion</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ Q6: MULTI-REGION ============================================================ -->
+<div id="q6" class="content">
+  <span class="q-label">QUESTION 6</span>
+  <h2>Multi-Region Architecture &amp; Data Residency</h2>
+  <p>How would you architect a multi-region cloud solution to comply with local data residency laws while enabling global patient data integration?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Hub-and-Spoke multi-region model — one Global Hub (de-identified data only) in Azure East US, Regional Nodes (full PHI, jurisdiction-compliant) in EU, APAC, and ME. This is the cloud mirror of the Federated MDM pattern from Day 2.</div>
+
+  <div class="card card-purple">
+    <div class="card-header">🌍 Multi-Region Architecture Diagram</div>
+    <div class="arch-diagram">
+<span class="arch-label">════════════════════════════════════════════════════════════════════════</span>
+<span class="arch-label">  NEWLIFE HOSPITAL — MULTI-REGION CLOUD ARCHITECTURE</span>
+<span class="arch-label">════════════════════════════════════════════════════════════════════════</span>
+
+                    ┌──────────────────────────────┐
+                    │     GLOBAL HUB (Azure US)    │
+                    │  ─ De-identified data only ─ │
+                    │  ─ Global Golden Records ─── │   <span class="arch-note">No PHI stored here</span>
+                    │  ─ Population Health ──────── │
+                    │  ─ Cross-country Analytics ─ │
+                    │  ─ MPI crosswalk table ────── │
+                    └──────────┬───────────────────┘
+                               │  Azure Private Link
+              ┌────────────────┼─────────────────────┐
+              │                │                     │
+   ┌──────────▼──────────┐  ┌──▼──────────────┐  ┌──▼──────────────────┐
+   │   EU NODE           │  │  APAC NODE      │  │  ME / LATAM NODE    │
+   │  (Azure EU West)    │  │ (Azure SE Asia) │  │  (Azure UAE North)  │
+   │                     │  │                 │  │                     │
+   │  Full PHI stored    │  │ Full PHI stored │  │  Full PHI stored    │
+   │  GDPR compliant     │  │ PDPA/APPI/PIPL │  │  DPDP / LGPD        │
+   │  EU residents only  │  │ Local residents │  │  Regional residents │
+   │  EU FHIR API        │  │ APAC FHIR API  │  │  ME FHIR API        │
+   │                     │  │                 │  │                     │
+   │  Countries:         │  │ Countries:      │  │  Countries:         │
+   │  UK, DE, FR, IT,    │  │ SG, TH, ID,    │  │  AE, IN, BR, MX,   │
+   │  NL, ES, SE, PL...  │  │ AU, JP, KR, CN │  │  SA, ZA...          │
+   └─────────────────────┘  └─────────────────┘  └─────────────────────┘
+              │                     │                     │
+    ┌─────────▼──────┐    ┌─────────▼──────┐   ┌─────────▼──────┐
+    │  Hospital EHRs │    │  Hospital EHRs │   │  Hospital EHRs │
+    │  EU (HL7/FHIR) │    │  APAC (HL7)   │   │  ME/LATAM EHRs │
+    └────────────────┘    └────────────────┘   └────────────────┘
+
+<span class="arch-label">NETWORK:</span> Azure ExpressRoute (hospital ↔ regional node) + Azure VNet Peering (node ↔ hub)
+<span class="arch-label">ENCRYPTION IN TRANSIT:</span> TLS 1.3 enforced end-to-end
+<span class="arch-label">GLOBAL LOAD BALANCER:</span> Azure Front Door — routes physician apps to nearest node
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-azure">
+      <div class="card-header">🗺️ Data Residency Rules by Region</div>
+      <table>
+        <tr><th>Region</th><th>Key Regulations</th><th>PHI Stays In</th><th>Can Share With Hub?</th></tr>
+        <tr><td><strong>EU</strong></td><td>GDPR Art. 44–49</td><td>EU Azure regions only</td><td>De-ID only ✅</td></tr>
+        <tr><td><strong>China</strong></td><td>PIPL + CSL</td><td>Azure China (21Vianet) — air-gapped</td><td>❌ Never</td></tr>
+        <tr><td><strong>India</strong></td><td>DPDP Act 2023</td><td>Azure India Central</td><td>De-ID only ✅</td></tr>
+        <tr><td><strong>Thailand</strong></td><td>PDPA</td><td>Azure SE Asia (SG)</td><td>De-ID only ✅</td></tr>
+        <tr><td><strong>Brazil</strong></td><td>LGPD</td><td>Azure Brazil South</td><td>De-ID only ✅</td></tr>
+        <tr><td><strong>US</strong></td><td>HIPAA + State laws</td><td>Azure US regions</td><td>Hub IS US ✅</td></tr>
+        <tr><td><strong>Australia</strong></td><td>Privacy Act 1988</td><td>Azure Australia East</td><td>De-ID only ✅</td></tr>
+      </table>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">🔁 Data Flow Rules — What Can Cross Borders?</div>
+      <div style="margin-bottom:12px;">
+        <div class="callout callout-green">
+          <strong>✅ CAN cross to Global Hub:</strong> De-identified / aggregated data; MPI crosswalk IDs (no PHI); population health aggregates; anonymised research datasets; operational metrics.
+        </div>
+        <div class="callout callout-red">
+          <strong>❌ CANNOT cross to Global Hub:</strong> Raw PHI (name, DOB, address, MRN); identified health records; DICOM images with patient metadata; anything that can re-identify a patient.
+        </div>
+        <div class="callout callout-gold">
+          <strong>⚠️ China Exception:</strong> Azure China (21Vianet) is physically and logically isolated from global Azure. No data crosses in or out — not even de-identified. China hospitals maintain a fully self-sufficient node.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">🔌 Connectivity Architecture</div>
+    <table>
+      <tr><th>Connection Type</th><th>Use Case</th><th>SLA</th><th>PHI Allowed?</th></tr>
+      <tr><td><strong>Azure ExpressRoute</strong></td><td>Hospital ↔ Regional Node (dedicated circuit)</td><td>99.95%</td><td>✅ Yes (encrypted, private)</td></tr>
+      <tr><td><strong>Site-to-Site VPN</strong></td><td>Small clinics where ExpressRoute not feasible</td><td>99.9%</td><td>✅ Yes (IPSec encrypted)</td></tr>
+      <tr><td><strong>Azure VNet Peering</strong></td><td>Regional Node ↔ Global Hub (de-ID data only)</td><td>99.99%</td><td>❌ De-ID only</td></tr>
+      <tr><td><strong>Azure Private Link</strong></td><td>Services within same VNet (ADLS, FHIR, Synapse)</td><td>99.99%</td><td>✅ Yes</td></tr>
+      <tr><td><strong>Public Internet</strong></td><td>Never used for PHI</td><td>—</td><td>❌ Prohibited</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ Q7: CLOUD SECURITY ============================================================ -->
+<div id="q7" class="content">
+  <span class="q-label">QUESTION 7</span>
+  <h2>Cloud Security &amp; HIPAA/GDPR Compliance</h2>
+  <p>What cloud security controls would you implement to ensure HIPAA and GDPR compliance on the Azure cloud platform?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Zero Trust architecture on Azure — never trust, always verify. Every request for PHI goes through identity verification, device compliance check, and network policy enforcement. PHI never traverses the public internet. All services use Private Endpoints. Encryption at rest (CMK) and in transit (TLS 1.3) everywhere.</div>
+
+  <div class="card card-purple">
+    <div class="card-header">🛡️ Zero Trust on Azure — Request Flow</div>
+    <div class="arch-diagram">
+<span class="arch-label">PHYSICIAN REQUEST → ZERO TRUST VERIFICATION CHAIN → PHI DATA</span>
+
+Physician App
+     │
+     ▼
+[1] Azure Front Door (DDoS protection, WAF, geo-blocking)
+     │
+     ▼
+[2] Azure AD Conditional Access
+     │  → Device: Intune-managed + compliant?
+     │  → Identity: MFA verified?
+     │  → Location: Approved country + facility?
+     │  → Risk: Sign-in risk &lt;Medium?
+     │  → Session: Token &lt;8 hrs?
+     │  → If any check fails → DENY
+     ▼
+[3] Azure API Management (APIM)
+     │  → JWT validation (SMART on FHIR scopes)
+     │  → Rate limiting (500 req/min per physician)
+     │  → API versioning + logging
+     ▼
+[4] Azure Health Data Services (FHIR R4)
+     │  → Patient consent check (opt-in/opt-out)
+     │  → RBAC: role must include patient's facility
+     │  → Audit log written to Log Analytics
+     ▼
+[5] ADLS Gen2 Silver Zone (Private Endpoint)
+     │  → Customer-Managed Key decryption
+     │  → Column-level masking for non-treating physicians
+     ▼
+[6] PATIENT RECORD RETURNED (FHIR Bundle)
+     │  → Response encrypted TLS 1.3
+     │  → Logged: who, what, when, from where
+     ▼
+Physician App receives data
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-azure">
+      <div class="card-header">🔐 Encryption Architecture</div>
+      <table>
+        <tr><th>Data State</th><th>Mechanism</th><th>Key Management</th></tr>
+        <tr><td>At rest (ADLS)</td><td>AES-256</td><td>Customer-Managed Key (Azure Key Vault)</td></tr>
+        <tr><td>At rest (FHIR DB)</td><td>AES-256</td><td>CMK + HSM (FIPS 140-2 Level 3)</td></tr>
+        <tr><td>In transit (API)</td><td>TLS 1.3</td><td>Azure Certificate Manager (auto-renew)</td></tr>
+        <tr><td>In transit (Event Hubs)</td><td>TLS 1.3 + AMQP</td><td>Managed certificates</td></tr>
+        <tr><td>In processing (Databricks)</td><td>In-memory encryption</td><td>Azure Dedicated Compute (no shared nodes)</td></tr>
+        <tr><td>Backups</td><td>AES-256</td><td>Separate CMK, geo-redundant Key Vault</td></tr>
+        <tr><td>Column-level PHI</td><td>Always Encrypted</td><td>Column encryption keys in Key Vault</td></tr>
+      </table>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">📋 HIPAA Technical Safeguards → Azure Controls</div>
+      <table>
+        <tr><th>HIPAA Safeguard</th><th>Azure Implementation</th></tr>
+        <tr><td>Access Control (§164.312(a))</td><td>Azure AD RBAC + ABAC + Conditional Access</td></tr>
+        <tr><td>Audit Controls (§164.312(b))</td><td>Azure Monitor + Log Analytics + Sentinel</td></tr>
+        <tr><td>Integrity (§164.312(c))</td><td>Delta Lake ACID + Azure Policy + Checksums</td></tr>
+        <tr><td>Transmission Security (§164.312(e))</td><td>TLS 1.3 + Private Link (no public internet for PHI)</td></tr>
+        <tr><td>Encryption at Rest</td><td>AES-256 + CMK in Azure Key Vault HSM</td></tr>
+        <tr><td>Automatic Logoff</td><td>Azure AD Conditional Access session controls (8hr)</td></tr>
+        <tr><td>Emergency Access</td><td>Break-glass accounts in Azure AD PIM with time-limited JIT</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">🧩 Security Control Matrix — Build to Operate</div>
+    <table>
+      <tr><th>Phase</th><th>Control</th><th>Azure Service</th><th>Validates</th></tr>
+      <tr><td rowspan="3"><strong>BUILD</strong></td><td>SAST / DAST scanning</td><td>Azure DevOps + Defender for DevOps</td><td>Code vulnerabilities before deploy</td></tr>
+      <tr><td>Infrastructure as Code security</td><td>Bicep / Terraform + Checkov</td><td>Misconfigured resources blocked</td></tr>
+      <tr><td>Container image scanning</td><td>Microsoft Defender for Containers</td><td>CVEs in base images</td></tr>
+      <tr><td rowspan="3"><strong>DEPLOY</strong></td><td>Private endpoints only</td><td>Azure Private Link</td><td>PHI services not internet-accessible</td></tr>
+      <tr><td>Network Security Groups</td><td>Azure NSG + Azure Firewall Premium</td><td>Lateral movement blocked</td></tr>
+      <tr><td>Compliance score</td><td>Microsoft Defender for Cloud</td><td>HIPAA / NIST 800-53 benchmark</td></tr>
+      <tr><td rowspan="3"><strong>OPERATE</strong></td><td>SIEM / SOAR</td><td>Microsoft Sentinel</td><td>Threat detection &amp; automated response</td></tr>
+      <tr><td>PHI access anomaly detection</td><td>Microsoft Purview + Defender</td><td>Unusual query patterns, bulk exports</td></tr>
+      <tr><td>Penetration testing</td><td>Annual 3rd-party + Azure pen test rules</td><td>Undetected attack vectors</td></tr>
+    </table>
+  </div>
+
+  <div class="callout callout-red">
+    <strong>🚨 7 Cloud Security Red Lines — Never Accept These Configurations</strong>
+    (1) PHI services with public endpoints — always Private Link. (2) Shared access signatures (SAS) without expiry — always time-limited. (3) Service accounts with Owner/Contributor — always least-privilege custom roles. (4) No MFA for clinical staff — MFA is non-negotiable. (5) Logging disabled on FHIR API — every PHI access must be audited. (6) CMK stored in same subscription as data — separate Key Vault subscription. (7) Backup not tested — quarterly restore drills are mandatory.
+  </div>
+</div>
+
+<!-- ============================================================ Q8: ANALYTICS & AI ============================================================ -->
+<div id="q8" class="content">
+  <span class="q-label">QUESTION 8</span>
+  <h2>Analytics &amp; AI Platform on Cloud</h2>
+  <p>How would you design the analytics and AI platform on Azure to support clinical decision support and population health analytics?</p>
+
+  <div class="answer-key"><strong>✅ Recommendation:</strong> Azure Synapse Analytics as the SQL analytics engine on Gold zone, Power BI Premium for BI with row-level security, Azure Machine Learning for clinical predictive models, and Azure OpenAI for clinical NLP (de-identified only). Strict model governance for FDA-regulated AI.</div>
+
+  <div class="card card-azure">
+    <div class="card-header">📊 Analytics Platform Architecture</div>
+    <div class="arch-diagram">
+<span class="arch-label">GOLD ZONE (Delta Lake) → ANALYTICS SERVING LAYER → CONSUMERS</span>
+
+Gold Zone (ADLS)
+│
+├── Azure Synapse Analytics
+│   ├── Serverless SQL Pool  → ad-hoc queries by data analysts
+│   ├── Dedicated SQL Pool   → high-throughput BI reports
+│   └── Spark Pool           → ML feature engineering
+│
+├── Azure Databricks (ML workspace)
+│   ├── Feature Store        → shared patient features across models
+│   ├── MLflow              → experiment tracking + model registry
+│   └── Model Serving        → real-time inference API
+│
+├── Azure Machine Learning
+│   ├── AutoML              → risk score models (readmission, sepsis)
+│   ├── Responsible AI      → fairness, explainability dashboards
+│   └── Model monitoring    → data drift, prediction drift alerts
+│
+└── Azure OpenAI Service (de-ID only)
+    ├── GPT-4 Turbo         → clinical note summarisation
+    ├── Embeddings          → semantic patient similarity search
+    └── Fine-tuned models   → ICD-10 coding suggestion
+
+<span class="arch-label">CONSUMERS</span>
+├── Power BI Premium        → clinical &amp; exec dashboards (RLS enforced)
+├── Clinical Decision App   → FHIR-integrated risk alerts to physicians
+├── Population Health Portal→ public health analytics (aggregated, no PHI)
+└── Research Platform       → de-identified data for academic studies
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-purple">
+      <div class="card-header">🤖 Clinical AI Use Cases</div>
+      <table>
+        <tr><th>Use Case</th><th>Model Type</th><th>Input</th><th>Output</th></tr>
+        <tr><td><strong>Sepsis Early Warning</strong></td><td>XGBoost / LSTM</td><td>Vitals, labs (real-time stream)</td><td>Risk score 0–100, alert if &gt;70</td></tr>
+        <tr><td><strong>30-day Readmission Risk</strong></td><td>Gradient Boosting</td><td>Encounter history, diagnosis, demographics</td><td>Risk probability + top factors</td></tr>
+        <tr><td><strong>Medication Reconciliation</strong></td><td>NLP + Rules</td><td>Discharge notes, pharmacy records</td><td>Discrepancy alerts</td></tr>
+        <tr><td><strong>ICD-10 Auto-coding</strong></td><td>Fine-tuned GPT-4</td><td>Clinical notes (de-ID)</td><td>ICD-10 code suggestions + confidence</td></tr>
+        <tr><td><strong>Appointment No-show</strong></td><td>Logistic Regression</td><td>Patient history, demographics, weather</td><td>No-show probability for scheduling</td></tr>
+        <tr><td><strong>Population Health Segmentation</strong></td><td>K-Means / UMAP</td><td>Aggregated, de-identified cohorts</td><td>Patient segments for care programs</td></tr>
+      </table>
+    </div>
+    <div class="card card-teal">
+      <div class="card-header">⚖️ AI Model Governance — FDA &amp; GDPR</div>
+      <table>
+        <tr><th>Requirement</th><th>Implementation</th></tr>
+        <tr><td>FDA Software as Medical Device (SaMD)</td><td>Models classified as SaMD must follow FDA AI/ML Action Plan; version-locked in Azure ML registry</td></tr>
+        <tr><td>GDPR Art. 22 — Automated Decisions</td><td>No fully automated decisions affecting PHI; human-in-the-loop required for clinical alerts</td></tr>
+        <tr><td>Explainability</td><td>SHAP values mandatory for all risk models; displayed to clinicians with prediction</td></tr>
+        <tr><td>Bias / Fairness</td><td>Azure Responsible AI dashboard checks performance across gender, age, ethnicity cohorts</td></tr>
+        <tr><td>Data Drift Monitoring</td><td>Azure ML monitors input distribution shift; alerts if model accuracy degrades &gt;5%</td></tr>
+        <tr><td>Model Versioning</td><td>MLflow registry; production model requires clinical validation sign-off + CMO approval</td></tr>
+        <tr><td>Audit Trail</td><td>Every model prediction logged with patient_id, model_version, input_features, output, timestamp</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-gold">
+    <div class="card-header">📈 Power BI — Clinical Dashboard Design</div>
+    <div class="grid-3">
+      <div style="background:#EFF7FF; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--azure);">🏥 Operational Dashboard</h4>
+        <ul style="font-size:0.8rem;">
+          <li>Bed occupancy by ward/facility</li>
+          <li>ED wait times (real-time)</li>
+          <li>Staff:patient ratios</li>
+          <li>Theatre utilisation</li>
+          <li>Patient flow (admit → discharge)</li>
+        </ul>
+        <div class="badge-pill badge-azure" style="margin-top:8px;">Updated every 5 min</div>
+      </div>
+      <div style="background:#F5EEF8; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--purple);">🩺 Clinical Quality Dashboard</h4>
+        <ul style="font-size:0.8rem;">
+          <li>Hospital-acquired infection rates</li>
+          <li>30-day readmission rates</li>
+          <li>Medication error rates</li>
+          <li>Sepsis bundle compliance</li>
+          <li>Patient satisfaction scores</li>
+        </ul>
+        <div class="badge-pill badge-purple" style="margin-top:8px;">Daily refresh</div>
+      </div>
+      <div style="background:#E0F7F4; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--teal);">🌍 Population Health Dashboard</h4>
+        <ul style="font-size:0.8rem;">
+          <li>Disease prevalence by region (aggregated)</li>
+          <li>Vaccination coverage rates</li>
+          <li>Chronic disease management outcomes</li>
+          <li>High-risk patient cohort size</li>
+          <li>Prevention program ROI</li>
+        </ul>
+        <div class="badge-pill badge-teal" style="margin-top:8px;">De-ID data only</div>
+      </div>
+    </div>
+    <div class="callout callout-purple" style="margin-top:14px;">
+      <strong>Row-Level Security (RLS) in Power BI:</strong> A physician from a US hospital can only see dashboards for their facility. A CMO can see all facilities in their region. A global exec sees aggregated KPIs only. RLS is tied to Azure AD group membership — no data-level permissions to configure per user.
+    </div>
+  </div>
+
+  <div class="callout callout-azure">
+    <strong>💡 GenAI Guardrail for PHI:</strong> Azure OpenAI is only used on de-identified data processed in Databricks. The de-ID step (Safe Harbor or Expert Determination) runs in Silver zone before data reaches the OpenAI endpoint. PHI is never sent to an LLM — this is enforced by Azure Policy (deny rule blocks ADLS Silver patient data from accessing OpenAI endpoint directly).
+  </div>
+</div>
+
+<script>
+function showTab(tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

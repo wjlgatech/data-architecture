@@ -1,0 +1,23 @@
+{
+  "name": "day3-cloud-data",
+  "version": "1.0.0",
+  "description": "Expert cloud data architect — designs healthcare data platforms on Azure including Medallion Lakehouse, FHIR APIs, multi-region hub-and-spoke, ETL/streaming pipelines, and clinical AI infrastructure",
+  "author": "wjlgatech",
+  "day": 3,
+  "tags": ["cloud", "azure", "lakehouse", "medallion", "fhir", "etl", "streaming", "data-warehouse", "nosql", "data-lake", "multi-region", "serverless", "healthcare", "clinical-ai"],
+  "commands": ["design-cloud-platform", "design-data-platform", "design-ingestion-pipeline", "design-api-layer", "multi-region-plan"],
+  "references": [
+    "references/cloud-platform-comparison.md",
+    "references/data-platform-patterns.md",
+    "references/ingestion-patterns.md",
+    "references/storage-types.md",
+    "references/cloud-security-controls.md"
+  ],
+  "knowledge_base": [
+    "../../knowledge-base/healthcare-standards.md",
+    "../../knowledge-base/regulatory-compliance.md",
+    "../../knowledge-base/cloud-platform-patterns.md"
+  ],
+  "status": "active",
+  "updated_at": "2026-03-18"
+}
