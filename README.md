@@ -9,7 +9,7 @@
 Community-built skills that turn Claude into a senior data architect — for modeling, platforms, cloud, AI, and modernization.
 
 [![CI](https://github.com/wjlgatech/data-architecture/actions/workflows/ci.yml/badge.svg)](https://github.com/wjlgatech/data-architecture/actions/workflows/ci.yml)
-[![Skills](https://img.shields.io/badge/skills-5%2F25-7b2fff?logo=anthropic)](https://github.com/wjlgatech/data-architecture/tree/main/skills)
+[![Skills](https://img.shields.io/badge/skills-6%2F25-7b2fff?logo=anthropic)](https://github.com/wjlgatech/data-architecture/tree/main/skills)
 [![Contributors](https://img.shields.io/github/contributors/wjlgatech/data-architecture?color=orange)](https://github.com/wjlgatech/data-architecture/graphs/contributors)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?logo=github)](CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -70,15 +70,16 @@ Once installed, Claude responds to built-in commands:
 
 ## 🗺️ Roadmap
 
-| Day | Module | Skills | Status |
-|-----|--------|--------|--------|
+| Day | Module | Commands | Status |
+|-----|--------|----------|--------|
+| 0️⃣ | **Skill Orchestrator** | `discover-client`, `assess-maturity`, `orchestrate-engagement`, `translate-for-stakeholder`, `estimate-effort` | ✅ **Active** |
 | 1️⃣ | **Intro to Data Architecture & Modeling** | `design-model`, `choose-architecture`, `kpi-catalog`, `audit-vault`, `dimension-map` | ✅ **Active** |
-| 2️⃣ | **New Data Management** | `data-quality`, `master-data`, `governance`, `metadata-catalog` | 🔨 Building |
-| 3️⃣ | **Cloud Data & Technology** | `platform-selector`, `snowflake-patterns`, `databricks-patterns`, `lakehouse-design` | 📋 Planned |
-| 4️⃣ | **Data Intelligence & AI** | `ml-feature-store`, `rag-architecture`, `ai-governance`, `model-ops` | 📋 Planned |
-| 5️⃣ | **Data Modernization** | `migration-planner`, `legacy-assessment`, `modernization-roadmap` | 📋 Planned |
+| 2️⃣ | **Data Management** | `design-mdm`, `check-data-quality`, `governance-check`, `lifecycle-plan`, `security-review` | ✅ **Active** |
+| 3️⃣ | **Cloud Data & Technology** | `design-cloud-platform`, `design-data-platform`, `design-ingestion-pipeline`, `design-api-layer`, `multi-region-plan` | ✅ **Active** |
+| 4️⃣ | **Data Intelligence, Analytics & AI** | `analyze-big-data`, `design-nlp-pipeline`, `build-mlops-pipeline`, `design-realtime-intelligence`, `responsible-ai-review` | ✅ **Active** |
+| 5️⃣ | **Data Strategy & GenAI** | `design-genai-architecture`, `data-strategy-alignment`, `build-data-product`, `modernization-roadmap`, `operating-model-design` | ✅ **Active** |
 
-**We build one module per day. PRs are merged daily. Join and ship something.**
+**6 skills · 30 commands · full 5-day curriculum complete. PRs welcome to extend any module.**
 
 ---
 
@@ -86,25 +87,34 @@ Once installed, Claude responds to built-in commands:
 
 ```
 data-architecture/
-├── skills/                     # 🧠 Claude skills (one folder = one skill module)
-│   ├── day1-modeling/          # Data modeling: Vault, Star, 3NF, AUDM
-│   │   ├── SKILL.md            # Main Claude instructions (paste into system prompt)
-│   │   ├── metadata.json       # Skill metadata, version, tags
-│   │   ├── commands/           # Slash command definitions
-│   │   └── references/         # Deep reference material
-│   ├── day2-data-management/   # Placeholder — contribute here!
-│   ├── day3-cloud/             # Placeholder — contribute here!
-│   ├── day4-ai-analytics/      # Placeholder — contribute here!
-│   └── day5-modernization/     # Placeholder — contribute here!
+├── skills/                       # 🧠 Claude skills (one folder = one skill module)
+│   ├── skill-orchestrator/       # Meta-skill: client intake, maturity, engagement orchestration
+│   ├── day1-modeling/            # Data modeling: Vault, Star, 3NF, AUDM
+│   │   ├── SKILL.md              # Main Claude instructions (paste into system prompt)
+│   │   ├── metadata.json         # Skill metadata, version, tags
+│   │   ├── commands/             # Slash command definitions
+│   │   └── references/           # Deep reference material
+│   ├── day2-data-management/     # MDM, Data Quality, Governance, Lifecycle, Security
+│   ├── day3-cloud-data/          # Cloud platforms, Lakehouse, FHIR, multi-region
+│   ├── day4-analytics/           # Big data, clinical NLP, MLOps, real-time, responsible AI
+│   ├── day5-strategy/            # GenAI/RAG, data products, modernization, operating model
+│   └── index.json                # Machine-readable skill registry
 │
-├── schemas/                    # 🔒 JSON schemas for CI validation
-├── templates/                  # 🧩 Copy-paste starters for new skills
-├── examples/                   # 📖 Real case studies
-│   └── newlife-pharmacy/       # Pharma supply chain (Day 1 case study)
-├── docs/                       # 📚 Architecture decisions, specs
-├── tests/                      # ✅ Validation scripts (run by CI)
-├── scripts/                    # 🛠️ CLI tooling
-└── .github/                    # ⚙️ Workflows, issue/PR templates
+├── knowledge-base/               # 📚 Cross-skill shared domain knowledge
+│   ├── healthcare-standards.md   # HL7 FHIR, ICD-10, LOINC, SNOMED
+│   ├── cloud-platform-patterns.md
+│   ├── analytics-patterns.md
+│   └── genai-data-patterns.md
+│
+├── schemas/                      # 🔒 JSON schemas for CI validation
+├── templates/                    # 🧩 Copy-paste starters for new skills
+├── examples/                     # 📖 Real case studies (interactive HTML)
+│   ├── newlife-pharmacy/         # Pharma supply chain — Day 1
+│   └── newlife-hospital/         # Healthcare HIS — Days 2–5
+├── docs/                         # 📄 Architecture decisions, specs
+├── tests/                        # ✅ Validation scripts (run by CI)
+├── scripts/                      # 🛠️ CLI tooling
+└── .github/                      # ⚙️ Workflows, issue/PR templates
 ```
 
 ---
@@ -197,22 +207,75 @@ npm run validate
 
 ---
 
-### Coming Soon
+---
 
-| Day | Module | Status |
-|---|---|---|
-| Day 3 | Cloud Data & Technology (Snowflake · Databricks · Azure Synapse · Lakehouse) | 🔜 Building |
-| Day 4 | Data Intelligence, Analytics & AI (ML Feature Store · RAG · AI Governance) | 📋 Planned |
-| Day 5 | Data Modernization (Legacy Assessment · Migration Playbooks · Modernization Roadmap) | 📋 Planned |
+### Day 3 · Cloud Data Platform — Azure Medallion Lakehouse
+
+> *NewLife Hospital — Multi-region healthcare data platform, FHIR R4 API, Medallion Lakehouse, 90+ countries*
+
+**One-line verdict:** Azure Medallion Lakehouse (Bronze/Silver/Gold) on Delta Lake — the only pattern that handles FHIR R4 streaming ingestion, multi-jurisdictional data residency, and clinical AI feature serving from a single coherent architecture.
+
+| Dimension | Decision |
+|---|---|
+| Platform | **Azure** — ADF, Event Hub, Databricks, Delta Lake, Synapse, ADLS Gen2 |
+| Architecture | Medallion Lakehouse — Bronze (raw FHIR) → Silver (cleaned) → Gold (marts) |
+| APIs | FHIR R4 with SMART on FHIR OAuth 2.0, geo-load balancing, 99.9% SLA |
+| Multi-Region | Hub-and-spoke — 5 regional nodes, data residency enforcement per GDPR/PIPL/PDPA |
+| Security | Zero Trust, Private Endpoints, Azure Purview RBAC, field-level encryption |
+| Clinical AI | Predictive sepsis, NLP discharge summaries, imaging triage — all within Medallion Gold |
+
+**[▶ Open Interactive Solution →](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day3-solution.html)**
+
+---
+
+### Day 4 · Data Intelligence, Analytics & AI
+
+> *NewLife Hospital — Clinical NLP, Medical Imaging AI, Real-time Sepsis Alerting, MLOps, $2M→$6M Year-1 ROI*
+
+**One-line verdict:** Lambda architecture for batch + streaming analytics, with a unified MLOps platform (MLflow + Databricks) that governs clinical models from FDA SaMD Class II compliance to bedside alerting in under 60 seconds.
+
+| Dimension | Decision |
+|---|---|
+| Big Data | Lambda architecture — Spark batch (Databricks) + Kafka/Event Hub streaming |
+| Clinical NLP | spaCy + Med7 + BERT-clinical pipeline: 92%+ F1 on entity extraction |
+| Imaging AI | CNN + ViT ensemble, 3-stage review workflow, FDA SaMD Class II governance |
+| Real-time | NEWS2 sepsis score — Kafka → Feature Store → model inference → alert in <60s |
+| MLOps | MLflow + AzureML: Experiment → Train → Validate → Deploy → Monitor → Retrain |
+| Responsible AI | Bias audit, GDPR Art. 22 human-in-loop, FDA SaMD classification, explainability |
+| ROI | Year 1: $2M invest → $6M return · Year 2: $4M → $16M · Year 3: $8M → $40M |
+
+**[▶ Open Interactive Solution →](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day4-solution.html)**
+
+---
+
+### Day 5 · Data Strategy, GenAI & Final Blueprint
+
+> *NewLife Hospital — RAG pipeline, Data Products, $127M NPV business case, 5-year operating model*
+
+**One-line verdict:** A GenAI Clinical Intelligence Platform built on Retrieval-Augmented Generation, with PHI de-identification gate, vector store serving 200M+ patient records, and a federated data product marketplace — all governed by a CDO-led operating model with a measurable $127M NPV over 5 years.
+
+| Dimension | Decision |
+|---|---|
+| GenAI Architecture | RAG pipeline — PHI De-ID → Chunking → Embedding → Vector Store → LLM → Audit |
+| Vector Store | Azure AI Search (hybrid dense + sparse) — HIPAA-compliant, 200M+ patient records |
+| Data Products | Federated marketplace — 12 certified products across Clinical, Ops, Finance, Research |
+| Modernization | Legacy EHR → Cloud: Assess (3I) → Lift-and-Shift → Re-platform → Re-architect |
+| Operating Model | CDO → Data Domains → Product Owners → Engineers · Hub-and-Spoke federated |
+| Business Case | $127M NPV, 287% ROI, 18-month payback — board-ready financial model |
+
+**[▶ Open Interactive Solution →](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day5-solution.html)**
 
 ---
 
 ## 📖 Case Studies
 
-| Case Study | Domain | Skills Used | Link |
+| Case Study | Domain | Days | Link |
 |---|---|---|---|
-| NewLife Pharmacy Supply Chain | Pharmaceutical D2P | Data Vault 2.0, KPI Catalog, 30+ KPIs | [View →](examples/newlife-pharmacy/) |
-| NewLife Hospital Unified HIS | Healthcare MDM + Governance | Federated MDM, GDPR/HIPAA, Zero Trust | [View →](examples/newlife-hospital/) |
+| NewLife Pharmacy Supply Chain | Pharmaceutical D2P | Day 1 | [View →](examples/newlife-pharmacy/) |
+| NewLife Hospital — Data Management | Healthcare MDM + Governance | Day 2 | [View →](examples/newlife-hospital/) |
+| NewLife Hospital — Cloud Platform | Healthcare Lakehouse + FHIR | Day 3 | [View →](examples/newlife-hospital/) |
+| NewLife Hospital — Analytics & AI | Clinical NLP, MLOps, Sepsis AI | Day 4 | [View →](examples/newlife-hospital/) |
+| NewLife Hospital — Strategy & GenAI | RAG, Data Products, $127M NPV | Day 5 | [View →](examples/newlife-hospital/) |
 
 ---
 

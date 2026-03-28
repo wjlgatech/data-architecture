@@ -1,0 +1,32 @@
+{
+  "name": "day5-strategy",
+  "version": "1.0.0",
+  "description": "Expert data strategy and GenAI integration architect — designs RAG pipelines, data product frameworks, modernization roadmaps, and operating models for enterprise healthcare data platforms",
+  "author": "wjlgatech",
+  "day": 5,
+  "tags": ["data-strategy", "genai", "rag", "vector-store", "data-products", "modernization", "operating-model", "cdo", "adr", "llm-safety", "hipaa", "healthcare", "pharma", "synthetic-data", "agentic-ai"],
+  "commands": [
+    "design-genai-architecture",
+    "data-strategy-alignment",
+    "build-data-product",
+    "modernization-roadmap",
+    "operating-model-design"
+  ],
+  "references": [
+    "references/genai-rag-patterns.md",
+    "references/data-strategy-framework.md",
+    "references/data-product-patterns.md",
+    "references/modernization-patterns.md",
+    "references/operating-model-framework.md"
+  ],
+  "knowledge_base": [
+    "knowledge-base/healthcare-standards.md",
+    "knowledge-base/regulatory-compliance.md",
+    "knowledge-base/analytics-patterns.md",
+    "knowledge-base/cloud-platform-patterns.md",
+    "knowledge-base/genai-data-patterns.md"
+  ],
+  "status": "active",
+  "path": "skills/day5-strategy",
+  "skill_md": "skills/day5-strategy/SKILL.md"
+}

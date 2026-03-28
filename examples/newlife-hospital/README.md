@@ -32,6 +32,7 @@
 | **2** | Data Management | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day2-solution.html) | master-data, governance, data-quality, metadata-catalog, compliance, security-architecture |
 | **3** | Cloud Data & Technology | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day3-solution.html) | cloud-platform, lakehouse-architecture, fhir-api, multi-region, zero-trust, clinical-ai |
 | **4** | Data Intelligence, Analytics & AI | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day4-solution.html) | big-data, clinical-nlp, medical-imaging-ai, mlops, real-time-analytics, responsible-ai, vendor-selection |
+| **5** | Data Strategy, GenAI & Final Blueprint | [▶ Interactive Solution](https://htmlpreview.github.io/?https://github.com/wjlgatech/data-architecture/blob/main/examples/newlife-hospital/newlife-hospital-day5-solution.html) | data-strategy, genai-rag, vector-stores, data-products, modernization-roadmap, operating-model, business-case, final-blueprint |
 
 ## Skills Demonstrated
 

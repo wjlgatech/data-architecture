@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewLife Hospital – Day 5: Data Architecture Project Proposal</title>
+<style>
+  :root {
+    --purple: #7C3AED; --indigo: #3F51B5; --teal: #00897B;
+    --gold: #D97706; --green: #059669; --red: #DC2626;
+    --cyan: #0891B2; --emerald: #065F46; --rose: #BE123C;
+    --slate: #334155; --dark: #0F172A; --border: #E2E8F0;
+    --acc: #A855F7; /* Accenture purple */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F8FAFC; color: var(--dark); line-height: 1.6; }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1A0533 0%, #3B0764 45%, #1E3A5F 80%, #0F172A 100%);
+    color: white; padding: 26px 40px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.3px; }
+  .header .badge { background: rgba(168,85,247,0.35); border: 2px solid rgba(168,85,247,0.7); border-radius: 20px; padding: 6px 18px; font-size: 0.82rem; font-weight: 700; color: #E9D5FF; }
+  .header .subtitle { font-size: 0.84rem; opacity: 0.8; margin-top: 4px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; flex-wrap: wrap; background: white; border-bottom: 3px solid var(--acc); box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .tab { padding: 11px 15px; cursor: pointer; font-size: 0.76rem; font-weight: 600; color: #64748B; border-bottom: 3px solid transparent; margin-bottom: -3px; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--purple); background: #FAF5FF; }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); background: #FAF5FF; }
+
+  /* ── CONTENT PANELS ── */
+  .content { display: none; padding: 30px 40px; max-width: 1200px; margin: 0 auto; }
+  .content.active { display: block; }
+
+  /* ── CARDS ── */
+  .card { background: white; border-radius: 10px; padding: 22px 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .card-header { font-size: 1rem; font-weight: 700; color: var(--purple); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+  .card-purple { border-left: 4px solid var(--purple); }
+  .card-indigo { border-left: 4px solid var(--indigo); }
+  .card-teal { border-left: 4px solid var(--teal); }
+  .card-gold { border-left: 4px solid var(--gold); }
+  .card-green { border-left: 4px solid var(--green); }
+  .card-rose { border-left: 4px solid var(--rose); }
+  .card-cyan { border-left: 4px solid var(--cyan); }
+
+  /* ── GRIDS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── TABLES ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th { background: var(--purple); color: white; padding: 10px 12px; text-align: left; font-size: 0.78rem; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr:hover td { background: #FAF5FF; }
+  th:first-child { border-radius: 6px 0 0 0; } th:last-child { border-radius: 0 6px 0 0; }
+  .th-indigo { background: var(--indigo); } .th-green { background: var(--green); }
+  .th-rose { background: var(--rose); } .th-teal { background: var(--teal); }
+
+  /* ── BADGES ── */
+  .badge-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.71rem; font-weight: 700; }
+  .badge-purple { background: #EDE9FE; color: var(--purple); }
+  .badge-indigo { background: #E0E7FF; color: var(--indigo); }
+  .badge-teal { background: #CCFBF1; color: var(--teal); }
+  .badge-gold { background: #FEF3C7; color: var(--gold); }
+  .badge-green { background: #D1FAE5; color: var(--green); }
+  .badge-rose { background: #FFE4E6; color: var(--rose); }
+  .badge-cyan { background: #CFFAFE; color: var(--cyan); }
+
+  /* ── CALLOUTS ── */
+  .callout { padding: 14px 18px; border-radius: 8px; margin: 12px 0; font-size: 0.86rem; }
+  .callout-purple { background: #FAF5FF; border-left: 4px solid var(--purple); }
+  .callout-indigo { background: #EEF2FF; border-left: 4px solid var(--indigo); }
+  .callout-gold { background: #FFFBEB; border-left: 4px solid var(--gold); }
+  .callout-green { background: #ECFDF5; border-left: 4px solid var(--green); }
+  .callout-rose { background: #FFF1F2; border-left: 4px solid var(--rose); }
+  .callout-teal { background: #F0FDFA; border-left: 4px solid var(--teal); }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* ── METRIC TILES ── */
+  .metric-tile { background: white; border-radius: 10px; padding: 18px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-top: 4px solid var(--purple); }
+  .metric-tile .num { font-size: 1.85rem; font-weight: 800; color: var(--purple); }
+  .metric-tile .label { font-size: 0.74rem; color: #64748B; margin-top: 4px; }
+  .mt-green { border-top-color: var(--green); } .mt-green .num { color: var(--green); }
+  .mt-indigo { border-top-color: var(--indigo); } .mt-indigo .num { color: var(--indigo); }
+  .mt-gold { border-top-color: var(--gold); } .mt-gold .num { color: var(--gold); }
+  .mt-rose { border-top-color: var(--rose); } .mt-rose .num { color: var(--rose); }
+  .mt-teal { border-top-color: var(--teal); } .mt-teal .num { color: var(--teal); }
+  .mt-cyan { border-top-color: var(--cyan); } .mt-cyan .num { color: var(--cyan); }
+
+  /* ── ARCH DIAGRAM ── */
+  .arch-diagram { background: #0F172A; border-radius: 12px; padding: 22px; margin: 14px 0; font-family: 'Courier New', monospace; font-size: 0.73rem; color: #E2E8F0; overflow-x: auto; line-height: 1.9; }
+  .arch-label { color: #C084FC; font-weight: bold; }
+  .arch-box { color: #A78BFA; }
+  .arch-green { color: #6EE7B7; }
+  .arch-gold { color: #FCD34D; }
+  .arch-red { color: #FCA5A5; }
+  .arch-blue { color: #93C5FD; }
+  .arch-teal { color: #5EEAD4; }
+
+  /* ── LAYER BOXES ── */
+  .layer-box { border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; border-left: 5px solid; }
+  .layer-d1 { background: #FFF7ED; border-color: #EA580C; }
+  .layer-d2 { background: #EEF2FF; border-color: var(--indigo); }
+  .layer-d3 { background: #F0FDFA; border-color: var(--teal); }
+  .layer-d4 { background: #FAF5FF; border-color: var(--purple); }
+  .layer-d5 { background: #ECFDF5; border-color: var(--green); }
+
+  /* ── STEPS ── */
+  .step { display: flex; align-items: flex-start; gap: 14px; padding: 12px; border-radius: 8px; margin-bottom: 8px; background: #F8FAFC; }
+  .step-num { min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.83rem; color: white; background: var(--purple); flex-shrink: 0; }
+  .step-body { flex: 1; font-size: 0.84rem; }
+  .step-title { font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+
+  /* ── RISK LEVELS ── */
+  .risk-h { background: #FFF1F2; border-left: 4px solid var(--rose); padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 0.84rem; }
+  .risk-m { background: #FFFBEB; border-left: 4px solid var(--gold); padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 0.84rem; }
+  .risk-l { background: #ECFDF5; border-left: 4px solid var(--green); padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 0.84rem; }
+
+  /* ── PHASE TIMELINE ── */
+  .phase-timeline { display: flex; gap: 0; margin: 16px 0; border-radius: 8px; overflow: hidden; }
+  .phase-item { flex: 1; padding: 14px 12px; text-align: center; font-size: 0.73rem; font-weight: 700; }
+  .ph-0 { background: #EDE9FE; color: #5B21B6; }
+  .ph-1 { background: #DBEAFE; color: #1E40AF; }
+  .ph-2 { background: #D1FAE5; color: #065F46; }
+  .ph-3 { background: #FEF3C7; color: #92600A; }
+  .ph-4 { background: #FCE7F3; color: #9D174D; }
+
+  /* ── TECH CARDS ── */
+  .tech-card { border-radius: 10px; border: 2px solid var(--border); padding: 16px; background: white; }
+  .tech-card-header { font-size: 0.88rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .tech-icon { font-size: 1.2rem; }
+  .tech-tag { display: inline-block; background: #EDE9FE; color: var(--purple); font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin: 2px 2px 2px 0; }
+
+  /* ── GENERAL ── */
+  h2 { font-size: 1.35rem; color: #0F172A; margin-bottom: 6px; }
+  h3 { font-size: 0.97rem; color: var(--purple); margin-bottom: 8px; font-weight: 700; }
+  h4 { font-size: 0.88rem; color: var(--dark); margin-bottom: 5px; font-weight: 600; }
+  p { margin-bottom: 10px; font-size: 0.86rem; }
+  ul { padding-left: 18px; margin-bottom: 10px; }
+  li { font-size: 0.84rem; margin-bottom: 4px; }
+  code { background: #F1F5F9; padding: 2px 5px; border-radius: 3px; font-size: 0.78rem; font-family: 'Courier New', monospace; color: var(--purple); }
+  strong { color: var(--dark); }
+  .divider { border: none; border-top: 2px solid var(--border); margin: 20px 0; }
+  .section-intro { color: #475569; font-size: 0.88rem; margin-bottom: 20px; }
+
+  /* ── PROPOSAL COVER ── */
+  .proposal-cover { background: linear-gradient(135deg, #1A0533 0%, #3B0764 60%, #1E3A5F 100%); border-radius: 14px; padding: 36px 40px; color: white; margin-bottom: 24px; position: relative; overflow: hidden; }
+  .proposal-cover::before { content: ''; position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: rgba(168,85,247,0.15); border-radius: 50%; }
+  .proposal-cover h2 { color: #E9D5FF; font-size: 1.8rem; margin-bottom: 6px; }
+  .proposal-cover .to { font-size: 0.85rem; opacity: 0.75; margin-bottom: 16px; }
+  .proposal-cover .stat-row { display: flex; gap: 32px; margin-top: 20px; flex-wrap: wrap; }
+  .proposal-cover .stat { text-align: center; }
+  .proposal-cover .stat .val { font-size: 1.7rem; font-weight: 800; color: #C084FC; }
+  .proposal-cover .stat .lbl { font-size: 0.72rem; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🏥 NewLife Hospital — Data Architecture Project Proposal</h1>
+    <div class="subtitle">Presented to Dr. Elizabeth Anderson, MD &amp; Mr. Mathew, CIO · Data Architecture School — Day 5 Capstone · 5-Day Synthesis</div>
+  </div>
+  <div class="badge">🎓 DAY 05 / 05 · CAPSTONE</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('exec')">📋 Executive Summary</div>
+  <div class="tab" onclick="showTab('blueprint')">🏗️ Architecture Blueprint</div>
+  <div class="tab" onclick="showTab('techstack')">💻 Technology Stack</div>
+  <div class="tab" onclick="showTab('team')">👥 Team &amp; Timeline</div>
+  <div class="tab" onclick="showTab('risks')">⚠️ Risks &amp; Challenges</div>
+  <div class="tab" onclick="showTab('migration')">☁️ Cloud Migration Plan</div>
+  <div class="tab" onclick="showTab('business')">💰 Business Case</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 1: EXECUTIVE SUMMARY                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="exec" class="content active">
+
+  <div class="proposal-cover">
+    <div class="to">To: Dr. Elizabeth Anderson, MD &amp; Mr. Mathew, Chief Information Officer · NewLife Hospital Network</div>
+    <h2>AI-Native Healthcare Data Architecture Proposal</h2>
+    <p style="opacity:0.8; font-size:0.88rem; max-width:700px;">
+      This proposal consolidates five days of architectural analysis of NewLife Hospital's data challenges and delivers a board-ready blueprint for digital transformation — unifying 47 EHR systems across 300 hospitals in 90 countries into a single, AI-ready data platform.
+    </p>
+    <div class="stat-row">
+      <div class="stat"><div class="val">$127M</div><div class="lbl">5-Year NPV</div></div>
+      <div class="stat"><div class="val">38%</div><div class="lbl">Internal Rate of Return</div></div>
+      <div class="stat"><div class="val">24</div><div class="lbl">Month Delivery Timeline</div></div>
+      <div class="stat"><div class="val">47→1</div><div class="lbl">EHR Systems Unified</div></div>
+      <div class="stat"><div class="val">40%</div><div class="lbl">Projected Cost Reduction</div></div>
+    </div>
+  </div>
+
+  <!-- The Problem -->
+  <div class="card card-rose">
+    <div class="card-header">🔴 The Burning Platform — Why This Cannot Wait</div>
+    <div class="grid-2">
+      <div>
+        <h4>Current State (As-Is)</h4>
+        <ul>
+          <li><strong>47 siloed EHR systems</strong> — Epic, Cerner, Meditech across 300 hospitals</li>
+          <li><strong>No unified patient identity</strong> — same patient, 6+ different IDs across facilities</li>
+          <li>Data governance vacuum — HIPAA audit risk across 90 countries</li>
+          <li>Clinical AI initiatives blocked — no clean, unified data foundation</li>
+          <li>Board pressure: "What are we doing with data and AI?"</li>
+          <li>Prior data warehouse investment failed — $4M spent, zero ROI</li>
+        </ul>
+      </div>
+      <div>
+        <h4>If We Do Nothing</h4>
+        <ul>
+          <li>Regulatory non-compliance risk increases with each passing quarter</li>
+          <li>Patient safety incidents from data discrepancies across EHRs</li>
+          <li>Competitors modernizing faster — academic medical centers pulling ahead</li>
+          <li>Clinical staff inefficiency: 35% of clinician time lost to manual data reconciliation</li>
+          <li>Unable to participate in value-based care contracts requiring data proof</li>
+          <li>AI investments remain impossible without a unified data layer</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- The 4 Pillars -->
+  <div class="card card-purple">
+    <div class="card-header">🏛️ Our Modernization Framework — The 4 Pillars</div>
+    <div class="grid-4">
+      <div style="text-align:center; padding:16px; background:#FAF5FF; border-radius:8px;">
+        <div style="font-size:2rem; margin-bottom:8px;">📡</div>
+        <div style="font-weight:700; color:var(--purple); font-size:0.88rem;">Accessible Information</div>
+        <div style="font-size:0.78rem; color:#555; margin-top:6px;">Unified data access for every clinician, analyst, and executive — regardless of source EHR</div>
+      </div>
+      <div style="text-align:center; padding:16px; background:#EEF2FF; border-radius:8px;">
+        <div style="font-size:2rem; margin-bottom:8px;">⚙️</div>
+        <div style="font-weight:700; color:var(--indigo); font-size:0.88rem;">Mature Platforms</div>
+        <div style="font-size:0.78rem; color:#555; margin-top:6px;">Azure Medallion Lakehouse + FHIR R4 as the scalable, cloud-native backbone</div>
+      </div>
+      <div style="text-align:center; padding:16px; background:#F0FDFA; border-radius:8px;">
+        <div style="font-size:2rem; margin-bottom:8px;">🛡️</div>
+        <div style="font-weight:700; color:var(--teal); font-size:0.88rem;">Governance</div>
+        <div style="font-size:0.78rem; color:#555; margin-top:6px;">Enterprise MDM, HIPAA-compliant data lineage, and a Data Governance Council</div>
+      </div>
+      <div style="text-align:center; padding:16px; background:#FFF1F2; border-radius:8px;">
+        <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+        <div style="font-weight:700; color:var(--rose); font-size:0.88rem;">Security</div>
+        <div style="font-size:0.78rem; color:#555; margin-top:6px;">Zero-trust architecture, end-to-end PHI encryption, role-based access controls</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Cloud Continuum -->
+  <div class="card card-indigo">
+    <div class="card-header">🚀 Modernization Journey — Cloud Continuum</div>
+    <p style="color:#475569; font-size:0.84rem; margin-bottom:14px;">NewLife's current on-premises infrastructure requires a deliberate progression through the cloud continuum. We do not recommend Big Bang migration — the clinical risk is too high.</p>
+    <div class="phase-timeline">
+      <div class="phase-item ph-0" style="border-right:2px solid white;">
+        <div style="font-size:1.1rem; margin-bottom:6px;">🏠</div>
+        <div>On-Premises</div>
+        <div style="font-size:0.65rem; font-weight:400; margin-top:4px;">Current State<br>47 EHR silos</div>
+      </div>
+      <div class="phase-item ph-1" style="border-right:2px solid white;">
+        <div style="font-size:1.1rem; margin-bottom:6px;">↑</div>
+        <div>Rehost</div>
+        <div style="font-size:0.65rem; font-weight:400; margin-top:4px;">Lift &amp; Shift<br>Months 1–6</div>
+      </div>
+      <div class="phase-item ph-2" style="border-right:2px solid white;">
+        <div style="font-size:1.1rem; margin-bottom:6px;">🔄</div>
+        <div>Re-Platform</div>
+        <div style="font-size:0.65rem; font-weight:400; margin-top:4px;">Lift-Refactor-Shift<br>Months 7–12</div>
+      </div>
+      <div class="phase-item ph-3" style="border-right:2px solid white;">
+        <div style="font-size:1.1rem; margin-bottom:6px;">🏗️</div>
+        <div>Rearchitect</div>
+        <div style="font-size:0.65rem; font-weight:400; margin-top:4px;">Rebuild/Redesign<br>Months 13–20</div>
+      </div>
+      <div class="phase-item ph-4">
+        <div style="font-size:1.1rem; margin-bottom:6px;">♾️</div>
+        <div>Continuous</div>
+        <div style="font-size:0.65rem; font-weight:400; margin-top:4px;">Self-Healing Platform<br>Month 21+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI-Ready 6-Step Cycle -->
+  <div class="card card-green">
+    <div class="card-header">🤖 AI-Ready Data Foundation — The 6-Step Cycle</div>
+    <p style="color:#475569; font-size:0.84rem; margin-bottom:14px;">NewLife cannot activate AI until data is trustworthy and accessible. These 6 steps form a cycle — not a one-time project.</p>
+    <div class="grid-3">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Extricate</div>Extract raw data from 47 EHR systems via FHIR R4 APIs + bulk export</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Extend</div>Enrich with external data: claims, pharmacy, social determinants of health</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Automate</div>ADF pipelines automate ingestion, transformation, and DQ checks</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Productize</div>Package as reusable data products: Patient 360, Bed Utilization, Claims Analytics</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Democratize</div>Self-service analytics via Power BI, with role-based access for every persona</div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-body"><div class="step-title">Publish</div>Expose data products via API marketplace for external partners &amp; research</div></div>
+    </div>
+  </div>
+
+  <div class="callout callout-purple">
+    <strong>📝 Reference</strong>
+    This proposal references Accenture's Healthcare Technology Market Scan: Data Pod framework. The solution architecture draws on 40+ Accenture cloud modernization engagements globally, 185+ ecosystem partners, and 2,000+ patents.
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 2: ARCHITECTURE BLUEPRINT                          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="blueprint" class="content">
+
+  <h2>Architecture Blueprint — 5-Day Synthesis</h2>
+  <p class="section-intro">A coherent healthcare data architecture synthesizing all five days of work into a single, deployable design for NewLife Hospital.</p>
+
+  <!-- Architecture Diagram -->
+  <div class="card card-purple">
+    <div class="card-header">🗺️ NewLife Hospital — Complete Architecture Stack</div>
+
+    <div style="background:#0F172A; border-radius:12px; padding:22px; margin:14px 0;">
+
+      <!-- Title bar -->
+      <div style="text-align:center; color:#C084FC; font-family:'Courier New',monospace; font-size:0.8rem; font-weight:700; letter-spacing:1px; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid #334155;">
+        NEWLIFE HOSPITAL — AI-NATIVE DATA ARCHITECTURE &nbsp;|&nbsp; Azure-Primary
+      </div>
+
+      <!-- SOURCE LAYER -->
+      <div style="border:2px solid #F59E0B; border-radius:8px; padding:12px 16px; margin-bottom:6px; background:#1C1000;">
+        <div style="color:#FCD34D; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">📥 SOURCE LAYER</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Epic (23 facilities)</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Cerner (14)</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Meditech (10)</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">PACS / RIS</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Claims Systems</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Pharmacy</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Lab (HL7 v2)</span>
+          <span style="background:#292300; color:#FDE68A; border:1px solid #F59E0B; border-radius:4px; padding:3px 10px; font-size:0.75rem;">IoT Medical Devices</span>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="text-align:center; color:#64748B; font-size:0.72rem; font-family:'Courier New',monospace; padding:4px 0;">↓ &nbsp; FHIR R4 APIs + HL7 + ADF Pipelines</div>
+
+      <!-- INGESTION LAYER -->
+      <div style="border:2px solid #3B82F6; border-radius:8px; padding:12px 16px; margin-bottom:6px; background:#0C1628;">
+        <div style="color:#93C5FD; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">⚡ INGESTION LAYER</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#111D35; color:#BFDBFE; border:1px solid #3B82F6; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Azure Data Factory</span>
+          <span style="background:#111D35; color:#BFDBFE; border:1px solid #3B82F6; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Event Hubs (streaming)</span>
+          <span style="background:#111D35; color:#BFDBFE; border:1px solid #3B82F6; border-radius:4px; padding:3px 10px; font-size:0.75rem;">SFTP / DICOM</span>
+          <span style="background:#111D35; color:#BFDBFE; border:1px solid #3B82F6; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Kinesis Firehose (real-time)</span>
+          <span style="background:#111D35; color:#BFDBFE; border:1px solid #3B82F6; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Debezium CDC</span>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="text-align:center; color:#64748B; font-size:0.72rem; font-family:'Courier New',monospace; padding:4px 0;">↓ &nbsp; Validate · Filter · Audit</div>
+
+      <!-- BRONZE LAYER -->
+      <div style="border:2px solid #B45309; border-radius:8px; padding:12px 16px; margin-bottom:6px; background:#180E00;">
+        <div style="color:#D97706; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">🟤 BRONZE LAYER &nbsp;— Raw / Immutable</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Azure Data Lake Gen2</span>
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Raw FHIR Bundles</span>
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Parquet files</span>
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Schema-on-read</span>
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Full audit trail</span>
+          <span style="background:#201200; color:#FDE68A; border:1px solid #B45309; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Retention: 7 yrs (HIPAA)</span>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="text-align:center; color:#64748B; font-size:0.72rem; font-family:'Courier New',monospace; padding:4px 0;">↓ &nbsp; Cleanse · Deduplicate · MDM</div>
+
+      <!-- SILVER LAYER -->
+      <div style="border:2px solid #0D9488; border-radius:8px; padding:12px 16px; margin-bottom:6px; background:#001814;">
+        <div style="color:#5EEAD4; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">🩶 SILVER LAYER &nbsp;— Validated / Conformed</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Master Patient Index (MPI)</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Enterprise MDM</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Golden Records</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Data Vault 2.0 H/L/S</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">DQ Rules: 200+ checks</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">HIPAA de-identification</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">PHI tokenization</span>
+          <span style="background:#002018; color:#99F6E4; border:1px solid #0D9488; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Governance metadata</span>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="text-align:center; color:#64748B; font-size:0.72rem; font-family:'Courier New',monospace; padding:4px 0;">↓ &nbsp; Aggregate · Enrich · Model</div>
+
+      <!-- GOLD LAYER -->
+      <div style="border:2px solid #7C3AED; border-radius:8px; padding:12px 16px; margin-bottom:6px; background:#0F0520;">
+        <div style="color:#C084FC; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">🟡 GOLD LAYER &nbsp;— Curated Data Products</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Patient 360</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Bed Utilization</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Clinical Outcomes</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Finance DW</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Star Schema (OLAP)</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">ML Feature Store</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Azure Synapse Analytics</span>
+          <span style="background:#180830; color:#DDD6FE; border:1px solid #7C3AED; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Databricks Delta Lake</span>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div style="text-align:center; color:#64748B; font-size:0.72rem; font-family:'Courier New',monospace; padding:4px 0;">↓ &nbsp; Serve · Govern · Monitor</div>
+
+      <!-- CONSUMPTION LAYER -->
+      <div style="border:2px solid #059669; border-radius:8px; padding:12px 16px; margin-bottom:12px; background:#001608;">
+        <div style="color:#6EE7B7; font-family:'Courier New',monospace; font-size:0.72rem; font-weight:700; margin-bottom:6px;">🟢 CONSUMPTION LAYER</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Power BI</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Azure ML</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">FHIR API Marketplace</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Copilot for Health</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Clinical Decision Support</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Research Portal</span>
+          <span style="background:#002010; color:#A7F3D0; border:1px solid #059669; border-radius:4px; padding:3px 10px; font-size:0.75rem;">Executive Dashboard</span>
+        </div>
+      </div>
+
+      <!-- Cross-cutting -->
+      <div style="border:1px dashed #475569; border-radius:6px; padding:8px 14px; background:#1E293B; text-align:center;">
+        <span style="color:#94A3B8; font-family:'Courier New',monospace; font-size:0.72rem;">
+          🔒 CROSS-CUTTING &nbsp;|&nbsp; Unity Catalog (Data Governance) &nbsp;·&nbsp; Microsoft Purview &nbsp;·&nbsp; Defender for Cloud
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Day-by-Day Synthesis -->
+  <div class="card card-indigo">
+    <div class="card-header">📅 Days 1–5: How Each Day Contributes to the Blueprint</div>
+    <div class="layer-box layer-d1">
+      <h4 style="color:#EA580C;">📐 Day 1 — Data Modeling Foundation</h4>
+      <p style="font-size:0.83rem; margin:0;">
+        <strong>Contribution:</strong> Defined the core data models for all NewLife entities.
+        Data Vault 2.0 for raw historical loads (Hub: Patient, Provider, Facility; Links: Encounter-Patient, Encounter-Provider; Satellites: demographics, vitals, diagnoses).
+        Star Schema for analytical layer: Fact_Encounter, Fact_Claim, Fact_LabResult.
+        3NF for operational OLTP systems still requiring transactional integrity.
+      </p>
+      <div style="margin-top:8px;">
+        <span class="badge-pill badge-gold">Data Vault 2.0</span>
+        <span class="badge-pill badge-indigo">Star Schema</span>
+        <span class="badge-pill badge-purple">3NF OLTP</span>
+        <span class="badge-pill badge-teal">HL7 FHIR Resources</span>
+      </div>
+    </div>
+    <div class="layer-box layer-d2">
+      <h4 style="color:var(--indigo);">🛡️ Day 2 — Data Management &amp; Governance</h4>
+      <p style="font-size:0.83rem; margin:0;">
+        <strong>Contribution:</strong> Built the trust layer. Master Patient Index eliminates 47 duplicate patient identities. Enterprise MDM golden record process runs on Silver layer. HIPAA compliance framework: PHI classification (18 categories), de-identification (Safe Harbor + Expert Determination), consent management, full audit trail. Data Quality: 200+ business rules validated at Bronze ingestion.
+      </p>
+      <div style="margin-top:8px;">
+        <span class="badge-pill badge-indigo">MPI / MDM</span>
+        <span class="badge-pill badge-rose">HIPAA Compliance</span>
+        <span class="badge-pill badge-green">DQ Rules Engine</span>
+        <span class="badge-pill badge-purple">Data Lineage</span>
+      </div>
+    </div>
+    <div class="layer-box layer-d3">
+      <h4 style="color:var(--teal);">☁️ Day 3 — Cloud Data Platform</h4>
+      <p style="font-size:0.83rem; margin:0;">
+        <strong>Contribution:</strong> Selected Azure as primary cloud (HIPAA BAA, Health Data Services, strong healthcare compliance posture). Designed the Azure Medallion Lakehouse (ADLS Gen2 Bronze/Silver/Gold). Azure Health Data Services FHIR R4 server as the interoperability hub. Databricks for Spark-scale processing. Azure Synapse Analytics for enterprise SQL querying at petabyte scale.
+      </p>
+      <div style="margin-top:8px;">
+        <span class="badge-pill badge-teal">Azure Medallion Lakehouse</span>
+        <span class="badge-pill badge-cyan">FHIR R4 Server</span>
+        <span class="badge-pill badge-purple">Databricks</span>
+        <span class="badge-pill badge-indigo">Synapse Analytics</span>
+      </div>
+    </div>
+    <div class="layer-box layer-d4">
+      <h4 style="color:var(--purple);">🤖 Day 4 — Analytics &amp; AI</h4>
+      <p style="font-size:0.83rem; margin:0;">
+        <strong>Contribution:</strong> Defined the AI activation strategy on top of the clean data platform. Clinical NLP pipeline for unstructured notes (Azure AI Language / Health Text Analytics). MLOps lifecycle (Azure ML + MLflow). Responsible AI guardrails: bias detection, model cards, explainability for clinical decisions. GenAI layer: RAG pipelines over clinical knowledge base for physician query assistant.
+      </p>
+      <div style="margin-top:8px;">
+        <span class="badge-pill badge-purple">Clinical NLP</span>
+        <span class="badge-pill badge-green">MLOps / MLflow</span>
+        <span class="badge-pill badge-rose">Responsible AI</span>
+        <span class="badge-pill badge-gold">RAG Pipelines</span>
+      </div>
+    </div>
+    <div class="layer-box layer-d5">
+      <h4 style="color:var(--green);">🔄 Day 5 — Data Modernization &amp; Migration</h4>
+      <p style="font-size:0.83rem; margin:0;">
+        <strong>Contribution:</strong> Defines how to get there. Phased migration approach (not Big Bang — too risky for clinical systems). 3I Assessment (Investigation → Inspection → Insights) to understand all 47 source systems before a line of migration code is written. 12-month parallel run ensures zero patient safety risk during cutover. Azure DMA + Azure Data Migration Services as primary migration toolchain.
+      </p>
+      <div style="margin-top:8px;">
+        <span class="badge-pill badge-green">Phased Migration</span>
+        <span class="badge-pill badge-indigo">3I Assessment</span>
+        <span class="badge-pill badge-teal">Azure DMA</span>
+        <span class="badge-pill badge-gold">Parallel Run</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Products -->
+  <div class="card card-teal">
+    <div class="card-header">📦 Key Data Products — Gold Layer Deliverables</div>
+    <table>
+      <tr>
+        <th>Data Product</th>
+        <th>Source Domains</th>
+        <th>Primary Consumers</th>
+        <th>Key Metrics Enabled</th>
+        <th>Format</th>
+      </tr>
+      <tr>
+        <td><strong>Patient 360</strong></td>
+        <td>All 47 EHRs, claims, pharmacy</td>
+        <td>Clinicians, Care Coordinators</td>
+        <td>Readmission risk, care gaps, medication adherence</td>
+        <td><span class="badge-pill badge-teal">API + Dashboard</span></td>
+      </tr>
+      <tr>
+        <td><strong>Bed Utilization Dashboard</strong></td>
+        <td>ADT systems, IoT sensors</td>
+        <td>Operations, CFO</td>
+        <td>Bed days, LOS, occupancy rate, revenue impact</td>
+        <td><span class="badge-pill badge-indigo">Power BI</span></td>
+      </tr>
+      <tr>
+        <td><strong>Clinical Outcomes Analytics</strong></td>
+        <td>EHR, lab, imaging, pharmacy</td>
+        <td>CMO, Quality team, Research</td>
+        <td>Mortality rates, complication rates, protocol adherence</td>
+        <td><span class="badge-pill badge-purple">Synapse + Power BI</span></td>
+      </tr>
+      <tr>
+        <td><strong>Claims Intelligence</strong></td>
+        <td>Claims, coding, payer contracts</td>
+        <td>Revenue Cycle, CFO, Compliance</td>
+        <td>Denial rate, days in AR, coding accuracy</td>
+        <td><span class="badge-pill badge-gold">Finance DW</span></td>
+      </tr>
+      <tr>
+        <td><strong>Population Health Registry</strong></td>
+        <td>EHR, SDOH, claims, labs</td>
+        <td>Population Health, Public Health</td>
+        <td>Chronic disease prevalence, preventive care gaps</td>
+        <td><span class="badge-pill badge-green">FHIR API</span></td>
+      </tr>
+      <tr>
+        <td><strong>ML Feature Store</strong></td>
+        <td>All domains, enriched</td>
+        <td>Data Scientists, AI Engineers</td>
+        <td>Model performance, reuse rate, time-to-train</td>
+        <td><span class="badge-pill badge-rose">Databricks Feature Store</span></td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 3: TECHNOLOGY STACK                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="techstack" class="content">
+
+  <h2>State-of-the-Art Technology Stack</h2>
+  <p class="section-intro">Innovative technologies for clinical documentation, patient management, and virtual consultation — selected for healthcare-grade compliance, interoperability, and AI-readiness.</p>
+
+  <!-- Clinical Documentation -->
+  <div class="card card-purple">
+    <div class="card-header">📝 Clinical Documentation Technologies</div>
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🎙️</span> Ambient AI Documentation</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">AI listens to physician-patient conversations and generates structured FHIR-compliant clinical notes automatically — eliminating manual documentation burden (saves 2+ hours/physician/day).</div>
+        <div><span class="tech-tag">Microsoft DAX Copilot</span><span class="tech-tag">Nuance Dragon Medical</span><span class="tech-tag">Abridge AI</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">⚕️</span> FHIR R4 Interoperability</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Azure Health Data Services FHIR R4 server as the canonical standard for all clinical data exchange. All 47 EHR systems expose FHIR APIs; downstream systems consume standardized resources (Patient, Observation, Encounter, Condition).</div>
+        <div><span class="tech-tag">Azure Health Data Services</span><span class="tech-tag">FHIR R4</span><span class="tech-tag">SMART on FHIR</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🧠</span> Clinical NLP Pipeline</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Extract structured clinical entities (diagnoses, medications, procedures, lab values) from unstructured physician notes at scale. Powers downstream coding accuracy, quality measures, and AI model training.</div>
+        <div><span class="tech-tag">Azure AI Language</span><span class="tech-tag">Text Analytics for Health</span><span class="tech-tag">UMLS / SNOMED CT</span></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📋</span> Smart Forms &amp; Templates</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Adaptive, AI-pre-filled clinical documentation forms integrated into Epic/Cerner workflows. Reduces documentation time by 60% while improving completeness scores.</div>
+        <div><span class="tech-tag">Epic SmartForms</span><span class="tech-tag">CDS Hooks</span><span class="tech-tag">FHIR Questionnaire</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🔍</span> Computer-Assisted Coding</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">AI-powered ICD-10-CM/PCS and CPT code suggestion from clinical notes. Reduces coding denials by 35% and improves revenue cycle velocity.</div>
+        <div><span class="tech-tag">3M CAC</span><span class="tech-tag">Optum CAC Pro</span><span class="tech-tag">Azure ML</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🔐</span> PHI Protection Layer</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Automatic de-identification of all clinical notes before analytics use. HIPAA Safe Harbor and Expert Determination paths. Full audit trail in Microsoft Purview.</div>
+        <div><span class="tech-tag">Microsoft Purview</span><span class="tech-tag">Azure Defender</span><span class="tech-tag">HIPAA Safe Harbor</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Management -->
+  <div class="card card-teal">
+    <div class="card-header">👤 Patient Management Technologies</div>
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🪪</span> Master Patient Index (MPI)</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Probabilistic matching across all 47 EHRs creates a single golden patient identity. Eliminates duplicate records (estimated 2.5M+ duplicates across NewLife's network). Powers longitudinal care coordination.</div>
+        <div><span class="tech-tag">Azure Health Data Services MPI</span><span class="tech-tag">Verato MPI</span><span class="tech-tag">Data Vault 2.0</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📊</span> Patient 360 Dashboard</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Unified longitudinal patient timeline: all encounters, labs, medications, imaging, social determinants — across all facilities. Clinician sees the complete picture in one screen, not 6 EHR logins.</div>
+        <div><span class="tech-tag">Power BI Embedded</span><span class="tech-tag">Azure Synapse</span><span class="tech-tag">FHIR API</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🤖</span> Predictive Risk Stratification</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">ML models identify high-risk patients before deterioration: 30-day readmission risk, sepsis early warning, fall risk, medication non-adherence. Alert delivered at point of care via EHR integration (CDS Hooks).</div>
+        <div><span class="tech-tag">Azure ML</span><span class="tech-tag">CDS Hooks</span><span class="tech-tag">MLflow</span></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📡</span> Real-Time Monitoring (IoT)</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Continuous vital sign monitoring from bedside devices, wearables, and smart infusion pumps. Streams into Azure Event Hubs → real-time alerting pipeline → EHR documentation. Brilliant Labs AI glasses for hands-free clinical data access.</div>
+        <div><span class="tech-tag">Azure IoT Hub</span><span class="tech-tag">Event Hubs</span><span class="tech-tag">Brilliant Labs Halo</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📱</span> Patient Engagement Portal</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">FHIR-powered patient portal: access to health records, test results, care plans, medication lists. SMART on FHIR app platform for third-party health apps. Drives patient activation and care plan adherence.</div>
+        <div><span class="tech-tag">MyChart (Epic)</span><span class="tech-tag">SMART on FHIR</span><span class="tech-tag">HL7 DaVinci</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📋</span> Care Coordination Hub</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Unified care team communication across facilities. Automated care gap identification, follow-up scheduling, and referral management. Powered by FHIR CareTeam and CarePlan resources.</div>
+        <div><span class="tech-tag">Azure Communication Services</span><span class="tech-tag">FHIR CareTeam</span><span class="tech-tag">Microsoft Teams Health</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Consultation -->
+  <div class="card card-cyan">
+    <div class="card-header">🖥️ Virtual Consultation Technologies</div>
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">📹</span> Integrated Telehealth Platform</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">FHIR-native video consultation: encounter automatically creates EHR documentation, orders, and follow-up tasks. HIPAA-compliant video, E2E encrypted, 99.9% uptime SLA. AI generates visit summary in real-time.</div>
+        <div><span class="tech-tag">Azure Communication Services</span><span class="tech-tag">Microsoft Teams EHR</span><span class="tech-tag">Teladoc Health</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🌡️</span> Remote Patient Monitoring (RPM)</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">Home monitoring for chronic disease patients (CHF, COPD, diabetes). Connected devices transmit readings to Azure IoT Hub → risk score update → care team alert within 60 seconds. Reduces hospital readmissions by 25-30%.</div>
+        <div><span class="tech-tag">Azure IoT Hub</span><span class="tech-tag">Stream Analytics</span><span class="tech-tag">Philips RPM</span></div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-header"><span class="tech-icon">🩺</span> AI-Assisted Diagnosis Support</div>
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">During virtual consult, AI surfaces relevant clinical context: similar prior cases, differential diagnosis suggestions, evidence-based treatment guidelines. RAG pipeline over clinical knowledge base. Physician retains final decision authority.</div>
+        <div><span class="tech-tag">Azure OpenAI GPT-4o</span><span class="tech-tag">RAG / Cognitive Search</span><span class="tech-tag">UpToDate API</span></div>
+      </div>
+    </div>
+    <div class="callout callout-indigo">
+      <strong>🔐 Compliance Note for Virtual Consultation</strong>
+      All virtual consultation tools are BAA-covered under Microsoft Azure's HIPAA Business Associate Agreement. Data residency controls ensure PHI remains within approved jurisdictions for all 90 countries. EU facilities use Azure EU-West with GDPR-compliant processing agreements.
+    </div>
+  </div>
+
+  <!-- Technology Summary Table -->
+  <div class="card">
+    <div class="card-header">📊 Technology Decisions — Summary</div>
+    <table>
+      <tr>
+        <th>Layer</th>
+        <th class="th-indigo">Primary Technology</th>
+        <th class="th-teal">Why This Choice</th>
+        <th class="th-green">Healthcare Compliance</th>
+      </tr>
+      <tr>
+        <td><strong>Cloud Platform</strong></td>
+        <td>Microsoft Azure</td>
+        <td>Azure Health Data Services, HIPAA BAA included, strong Epic/Cerner integration</td>
+        <td><span class="badge-pill badge-green">HIPAA BAA</span> <span class="badge-pill badge-purple">SOC 2</span></td>
+      </tr>
+      <tr>
+        <td><strong>Data Lake</strong></td>
+        <td>Azure Data Lake Gen2</td>
+        <td>Hierarchical namespace, fine-grained RBAC, petabyte scale, native Spark integration</td>
+        <td><span class="badge-pill badge-green">Encryption at rest &amp; transit</span></td>
+      </tr>
+      <tr>
+        <td><strong>Interoperability</strong></td>
+        <td>FHIR R4 (Azure Health Data Services)</td>
+        <td>21st Century Cures compliance, ONC mandate, native Epic bulk export</td>
+        <td><span class="badge-pill badge-teal">21st Century Cures</span></td>
+      </tr>
+      <tr>
+        <td><strong>Analytics</strong></td>
+        <td>Azure Synapse + Databricks</td>
+        <td>Synapse for SQL-first analysts; Databricks for ML/data science</td>
+        <td><span class="badge-pill badge-indigo">VNet integration</span></td>
+      </tr>
+      <tr>
+        <td><strong>AI / ML</strong></td>
+        <td>Azure ML + Azure OpenAI</td>
+        <td>Managed MLOps, HIPAA-compliant GenAI, responsible AI built-in</td>
+        <td><span class="badge-pill badge-purple">Responsible AI</span></td>
+      </tr>
+      <tr>
+        <td><strong>BI / Dashboards</strong></td>
+        <td>Power BI Premium</td>
+        <td>Row-level security, native Azure integration, executive-grade visualizations</td>
+        <td><span class="badge-pill badge-gold">RLS / PHI masking</span></td>
+      </tr>
+      <tr>
+        <td><strong>Governance</strong></td>
+        <td>Microsoft Purview + Unity Catalog</td>
+        <td>Unified data catalog, lineage, classification, policy enforcement</td>
+        <td><span class="badge-pill badge-green">HIPAA Audit Trail</span></td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 4: TEAM & TIMELINE                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="team" class="content">
+
+  <h2>Team Structure, Timeline &amp; Approach</h2>
+  <p class="section-intro">A Lean SI (System Integrator) approach — AI handles 80–90% of execution; the human team provides the 10–20% of judgment, relationships, and clinical context that AI cannot replicate.</p>
+
+  <!-- Core Team -->
+  <div class="card card-purple">
+    <div class="card-header">👥 Core Delivery Team — Lean SI Structure</div>
+    <table>
+      <tr>
+        <th>Role</th>
+        <th class="th-indigo">Responsibilities</th>
+        <th class="th-teal">Engagement Model</th>
+        <th>Time Allocation</th>
+      </tr>
+      <tr>
+        <td><strong>Principal Data Architect</strong><br><span style="font-size:0.75rem; color:#888;">Project Lead</span></td>
+        <td>Overall architecture decisions, client executive engagement, ADR sign-off, AI platform design</td>
+        <td><span class="badge-pill badge-purple">Full-time</span></td>
+        <td>100% — all 24 months</td>
+      </tr>
+      <tr>
+        <td><strong>Healthcare Data Specialist</strong><br><span style="font-size:0.75rem; color:#888;">Clinical Domain Expert</span></td>
+        <td>Epic/Cerner FHIR API integration, HL7 message mapping, clinical workflow analysis, MDM for MPI</td>
+        <td><span class="badge-pill badge-teal">Full-time</span></td>
+        <td>100% — Months 1–18</td>
+      </tr>
+      <tr>
+        <td><strong>Azure Cloud Engineer</strong><br><span style="font-size:0.75rem; color:#888;">Infrastructure Lead</span></td>
+        <td>Azure infrastructure provisioning, ADLS Gen2 setup, ADF pipelines, security &amp; networking (HIPAA controls)</td>
+        <td><span class="badge-pill badge-indigo">Full-time</span></td>
+        <td>100% — Months 1–20</td>
+      </tr>
+      <tr>
+        <td><strong>Data Governance Lead</strong><br><span style="font-size:0.75rem; color:#888;">Compliance &amp; Quality</span></td>
+        <td>Data governance framework, Purview catalog, HIPAA audit controls, DQ rules engine, policy enforcement</td>
+        <td><span class="badge-pill badge-green">Part-time</span></td>
+        <td>60% — Months 2–24</td>
+      </tr>
+      <tr>
+        <td><strong>ML / AI Engineer</strong><br><span style="font-size:0.75rem; color:#888;">AI Layer</span></td>
+        <td>Azure ML pipelines, clinical NLP, RAG implementation, MLOps lifecycle, model monitoring</td>
+        <td><span class="badge-pill badge-gold">Contract</span></td>
+        <td>80% — Months 12–24</td>
+      </tr>
+      <tr>
+        <td><strong>Migration Specialist</strong><br><span style="font-size:0.75rem; color:#888;">Data Migration Expert</span></td>
+        <td>3I Assessment, ETL/migration pipeline development, data profiling, audit &amp; reconciliation, parallel run management</td>
+        <td><span class="badge-pill badge-rose">Contract</span></td>
+        <td>100% — Months 3–15</td>
+      </tr>
+      <tr>
+        <td><strong>Clinical Change Manager</strong><br><span style="font-size:0.75tenor; color:#888;">Adoption</span></td>
+        <td>Clinical staff training, workflow redesign, change communication, super-user program, go-live support</td>
+        <td><span class="badge-pill badge-cyan">Part-time</span></td>
+        <td>40% — Months 6–24</td>
+      </tr>
+    </table>
+
+    <div class="callout callout-purple" style="margin-top:14px;">
+      <strong>🤖 AI Automation Amplification</strong>
+      The plugin (skill-orchestrator) automates 80–90% of standard architecture documentation, data profiling, DQ rule generation, and report production. This team of 7 delivers what a traditional 25-person SI team would take twice as long to complete. That is the 10× compression advantage.
+    </div>
+  </div>
+
+  <!-- Governance Structure -->
+  <div class="card card-indigo">
+    <div class="card-header">🏛️ Client Governance Structure (NewLife Side)</div>
+    <div class="grid-3">
+      <div style="background:#EEF2FF; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--indigo);">Executive Sponsor</h4>
+        <p style="font-size:0.82rem;">Dr. Elizabeth Anderson, MD (CMO) or Mr. Mathew (CIO). Owns the vision, resolves escalations, signs off on architecture decisions impacting clinical workflows.</p>
+      </div>
+      <div style="background:#FAF5FF; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--purple);">Data Governance Council</h4>
+        <p style="font-size:0.82rem;">CIO, CMO, CISO, CFO representative, Legal/Privacy Officer. Meets monthly. Approves data policies, access decisions, and AI use case launches.</p>
+      </div>
+      <div style="background:#ECFDF5; border-radius:8px; padding:14px;">
+        <h4 style="color:var(--green);">Clinical Advisory Board</h4>
+        <p style="font-size:0.82rem;">Physicians, nurses, pharmacists — one per major facility type. Validates clinical data models, data product usability, and AI recommendation accuracy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card card-green">
+    <div class="card-header">📅 24-Month Delivery Timeline</div>
+    <table>
+      <tr>
+        <th style="width:140px;">Phase</th>
+        <th class="th-indigo">Duration</th>
+        <th class="th-teal">Key Deliverables</th>
+        <th class="th-green">Milestone</th>
+      </tr>
+      <tr>
+        <td><strong>Phase 0</strong><br>Foundation &amp; Setup</td>
+        <td>Months 1–3</td>
+        <td>
+          3I Assessment of all 47 EHRs<br>
+          Azure environment provisioned (Dev/Test/Prod)<br>
+          HIPAA BAA and security controls in place<br>
+          Data Governance Council established<br>
+          Bronze layer architecture finalized
+        </td>
+        <td><span class="badge-pill badge-purple">✅ Architecture Approved by CIO</span></td>
+      </tr>
+      <tr>
+        <td><strong>Phase 1</strong><br>Migration — Pilot</td>
+        <td>Months 4–9</td>
+        <td>
+          Pilot: 3 highest-priority facilities migrated (Big Bang for small sites)<br>
+          FHIR R4 server live; first FHIR bundles flowing<br>
+          Bronze + Silver layers operational<br>
+          Master Patient Index: first 3 facilities unified<br>
+          DQ rules engine: 200 rules active
+        </td>
+        <td><span class="badge-pill badge-teal">✅ First 3 Facilities in Azure</span></td>
+      </tr>
+      <tr>
+        <td><strong>Phase 2</strong><br>Migration — Scale</td>
+        <td>Months 10–15</td>
+        <td>
+          Remaining 44 facilities — phased migration (3–4 per month)<br>
+          12-month parallel run: legacy + Azure running simultaneously<br>
+          Gold layer data products: Patient 360, Bed Utilization live<br>
+          Power BI dashboards deployed to clinical leadership<br>
+          MDM golden record coverage &gt;95%
+        </td>
+        <td><span class="badge-pill badge-indigo">✅ All 47 EHRs Mirrored in Azure</span></td>
+      </tr>
+      <tr>
+        <td><strong>Phase 3</strong><br>AI Activation</td>
+        <td>Months 16–20</td>
+        <td>
+          Azure ML: first 3 clinical AI models in production (readmission, sepsis, falls)<br>
+          Clinical NLP pipeline: structured data from 100% of notes<br>
+          GenAI physician query assistant (RAG) — pilot department<br>
+          Ambient documentation pilot: 2 facilities<br>
+          Legacy system decommission begins
+        </td>
+        <td><span class="badge-pill badge-gold">✅ First AI Models Clinically Active</span></td>
+      </tr>
+      <tr>
+        <td><strong>Phase 4</strong><br>Continuous Modernization</td>
+        <td>Months 21–24+</td>
+        <td>
+          Legacy decommission complete (all 47 EHRs on unified platform)<br>
+          FHIR API marketplace live for external partners<br>
+          Self-healing data quality monitoring<br>
+          Continuous AI model retraining pipeline active<br>
+          Year 1 business case validation with CFO
+        </td>
+        <td><span class="badge-pill badge-green">✅ Platform Fully Self-Sustaining</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Lean SI Guidelines -->
+  <div class="card card-gold">
+    <div class="card-header">⚡ Lean SI Approach — Why This Team Is Enough</div>
+    <div class="grid-3">
+      <div>
+        <h4>Type 1: AI-Native Delivery (Virtual)</h4>
+        <p style="font-size:0.82rem;">Standard data modeling, pipeline development, DQ rule generation, report production — fully automated by the plugin. No in-person presence required. Applies to: Bronze layer build, DQ rules, initial pipeline code.</p>
+        <span class="badge-pill badge-green">80% of tasks</span>
+      </div>
+      <div>
+        <h4>Type 2: Hybrid Delivery (Partial Virtual)</h4>
+        <p style="font-size:0.82rem;">Architecture decisions and client-facing artifacts produced by AI, reviewed and refined by the architect. Weekly video check-ins with CIO/CMO team. Applies to: data product design, migration planning, AI use case prioritization.</p>
+        <span class="badge-pill badge-gold">15% of tasks</span>
+      </div>
+      <div>
+        <h4>Type 3: On-Site (Traditional)</h4>
+        <p style="font-size:0.82rem;">Clinical workflow observation, executive workshops, go-live cutover support. Cannot be replaced by AI. Critical for adoption. Applies to: Phase 0 discovery, go-live support events, executive steering committee presentations.</p>
+        <span class="badge-pill badge-rose">5% of tasks</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 5: RISKS & CHALLENGES                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="risks" class="content">
+
+  <h2>Risks &amp; Challenges</h2>
+  <p class="section-intro">An honest assessment of what can go wrong — and how we mitigate each. Clinical data migration is the highest-stakes data engineering work that exists. We do not minimize the risks.</p>
+
+  <!-- Risk Matrix -->
+  <div class="card card-rose">
+    <div class="card-header">🎯 Risk Register — Probability × Impact Matrix</div>
+    <table>
+      <tr>
+        <th>#</th>
+        <th class="th-rose">Risk</th>
+        <th>Probability</th>
+        <th>Impact</th>
+        <th class="th-teal">Mitigation Strategy</th>
+        <th>Owner</th>
+      </tr>
+      <tr>
+        <td>R1</td>
+        <td><strong>Poorly documented legacy EHR systems</strong><br><span style="font-size:0.78rem; color:#888;">Source system schemas undocumented; tribal knowledge only</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td>3I Assessment (Investigation 3–4 wks per site) before any migration. Profiling tools on source systems. Engage Epic/Cerner professional services for schema documentation.</td>
+        <td>Migration Specialist</td>
+      </tr>
+      <tr>
+        <td>R2</td>
+        <td><strong>Data quality too poor for migration</strong><br><span style="font-size:0.78rem; color:#888;">Legacy data doesn't meet FHIR validity requirements</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td>Pre-migration profiling + cleansing sprint (Silver layer DQ rules). "Profile before you map" — Golden Rule. Accept that 100% data migration is not the goal; migrate clean, flag dirty for manual review.</td>
+        <td>Data Governance Lead</td>
+      </tr>
+      <tr>
+        <td>R3</td>
+        <td><strong>Clinical staff resistance / change management failure</strong><br><span style="font-size:0.78rem; color:#888;">Physicians refuse new workflows; adoption collapses</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td>Clinical Advisory Board from Day 1. Super-user program at every facility. Physicians involved in data product design, not just consumers. Dr. Anderson as executive sponsor creates clinical credibility.</td>
+        <td>Clinical Change Manager</td>
+      </tr>
+      <tr>
+        <td>R4</td>
+        <td><strong>Moving target — EHR upgrades during migration</strong><br><span style="font-size:0.78rem; color:#888;">Epic/Cerner push upgrades that break integration</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td>FHIR R4 abstraction layer decouples architecture from EHR versions. Version-lock agreements with Epic/Cerner for migration windows. Change freeze periods enforced.</td>
+        <td>Healthcare Data Specialist</td>
+      </tr>
+      <tr>
+        <td>R5</td>
+        <td><strong>HIPAA breach during migration</strong><br><span style="font-size:0.78rem; color:#888;">PHI exposed in transit or staging environments</span></td>
+        <td><span class="badge-pill badge-indigo">LOW</span></td>
+        <td><span class="badge-pill badge-rose">CRITICAL</span></td>
+        <td>Zero PHI in Dev/Test environments (synthetic data only). E2E encryption in transit + at rest. Azure Private Endpoints — no public internet traversal. Privacy Officer reviews every migration wave. Incident response plan pre-defined.</td>
+        <td>Principal Architect + CISO</td>
+      </tr>
+      <tr>
+        <td>R6</td>
+        <td><strong>Scope creep — "while you're in there" requests</strong><br><span style="font-size:0.78rem; color:#888;">Each department adds requests, timeline expands</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td>Fixed-scope SOW with formal change request process. Executive Sponsor (CIO) approves all scope changes. Monthly scope review in Steering Committee. All new requests deferred to Phase 2+ backlog.</td>
+        <td>Principal Architect</td>
+      </tr>
+      <tr>
+        <td>R7</td>
+        <td><strong>Legacy system decommission resistance</strong><br><span style="font-size:0.78rem; color:#888;">Facilities refuse to cut over; parallel run runs forever</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td>Parallel run maximum 12 months (not negotiable — it doubles cost). CIO authority required for decommission. Positive incentive: facilities on new platform get AI features first.</td>
+        <td>CIO (Mr. Mathew)</td>
+      </tr>
+      <tr>
+        <td>R8</td>
+        <td><strong>Lack of collaboration between facilities</strong><br><span style="font-size:0.78rem; color:#888;">300 hospitals, each with their own IT team and priorities</span></td>
+        <td><span class="badge-pill badge-rose">HIGH</span></td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+        <td>Regional IT Champions program: one designated champion per facility cluster. Standardized migration toolkit so facilities can self-serve. Monthly all-facility IT call hosted by CIO office.</td>
+        <td>Clinical Change Manager</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Known Migration Challenges -->
+  <div class="card card-gold">
+    <div class="card-header">⚠️ Known Healthcare Data Migration Challenges</div>
+    <div class="grid-2">
+      <div>
+        <div class="risk-h">
+          <strong>Insufficient knowledge of source systems</strong>
+          The EHR was configured 15 years ago by a vendor who is no longer available. No data dictionary exists. Tribal knowledge has retired with the staff who built it.
+          <br><strong>Resolution:</strong> 3I Assessment — dedicate 3–4 weeks per site cluster to system Investigation before any migration activity begins.
+        </div>
+        <div class="risk-h">
+          <strong>Legacy data doesn't fit target schema</strong>
+          Epic uses HL7 v2 messages from 2003; the target FHIR R4 schema requires structured codes. Free-text diagnoses cannot be directly mapped.
+          <br><strong>Resolution:</strong> Pre-migration data cleansing sprint. Clinical NLP to extract coded entities. Accept partial data and flag for retrospective clinical coding.
+        </div>
+        <div class="risk-m">
+          <strong>Low data standardization across facilities</strong>
+          "Blood pressure" is stored as "BP", "BloodPressure", "B/P", "SBP/DBP" across 47 systems.
+          <br><strong>Resolution:</strong> Silver layer conformance layer enforces LOINC codes, SNOMED CT, and RxNorm. Mapping tables built per source system during Investigation phase.
+        </div>
+      </div>
+      <div>
+        <div class="risk-m">
+          <strong>Data model inconsistency across facilities</strong>
+          Encounter definitions vary: some facilities include telehealth, others don't. "Discharge date" means different things in different facilities' implementations.
+          <br><strong>Resolution:</strong> Common data model workshop with clinical subject matter experts from 5 representative facilities. Canonical definitions documented in the data dictionary (Purview catalog).
+        </div>
+        <div class="risk-h">
+          <strong>Limited validation capacity</strong>
+          Clinical staff are busy. They cannot review 47 million patient records to validate migration accuracy.
+          <br><strong>Resolution:</strong> Automated reconciliation reports (Audit &amp; Recon discipline). Statistical sampling approach: validate 5% of records with clinical super-users. Automated business rules catch 95% of errors.
+        </div>
+        <div class="risk-l">
+          <strong>API rate limiting on EHR bulk export</strong>
+          Epic FHIR Bulk Export is rate-limited. 300 hospitals × 500K patients = 150M patient records to export over limited API bandwidth.
+          <br><strong>Resolution:</strong> Phased migration schedule (3–4 facilities/month). Off-peak batch windows negotiated with Epic. Azure Data Factory parallelism optimization.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Golden Rules Applied -->
+  <div class="card card-green">
+    <div class="card-header">🏆 Golden Rules of Healthcare Data Migration — Applied to NewLife</div>
+    <div class="grid-2">
+      <div>
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Use migration to reveal and fix data quality issues</div>Don't just move the mess. The 3I Assessment will expose DQ problems that have been hiding in EHR systems for years. We fix them in Silver — the new platform has clean data from Day 1.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Hire healthcare migration specialists — not generalists</div>Healthcare data migration is not the same as retail data migration. HIPAA, FHIR, Epic APIs, and clinical workflow context require specialized knowledge. Generalist data engineers will create patient safety risks.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Profile before you map</div>No ETL development starts before profiling is complete. We will not build transformation rules against a system we have not yet fully understood.</div></div>
+      </div>
+      <div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Minimize the data migrated</div>Not all historical data is worth migrating. Propose a 7-year active clinical record migration; archive the rest to Azure Blob cold tier. Reduces migration scope by ~60%.</div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Don't rush the switch-off</div>12-month parallel run is non-negotiable for patient safety. Legacy systems remain live until clinical leadership formally signs off that the new platform is accurate and complete.</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-body"><div class="step-title">Every migration wave requires clinical sign-off</div>IT alone cannot declare a migration successful. Each facility's medical director must confirm patient records are accurate before the legacy system is decommissioned.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 6: CLOUD MIGRATION PLAN                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="migration" class="content">
+
+  <h2>Cloud Migration Plan</h2>
+  <p class="section-intro">A structured, phased migration of 47 EHR systems to Azure — using the 3I Assessment approach, a 7-discipline migration cycle, and industry-proven cloud tools.</p>
+
+  <!-- 3I Assessment -->
+  <div class="card card-purple">
+    <div class="card-header">🔍 3I Assessment — Before a Line of Migration Code Is Written</div>
+    <div class="grid-3">
+      <div style="background:#FAF5FF; border-radius:8px; padding:16px; border-top:4px solid var(--purple);">
+        <h4 style="color:var(--purple); font-size:0.95rem;">① Investigation</h4>
+        <div style="font-size:0.72rem; color:#888; margin-bottom:8px;">3–4 weeks</div>
+        <ul style="font-size:0.82rem;">
+          <li>Interview EHR system owners at each of the 47 source systems</li>
+          <li>Document: schema, data volumes, update frequencies, known issues</li>
+          <li>Identify integration points (HL7 interfaces, custom APIs, flat file feeds)</li>
+          <li>Catalog all third-party dependencies (lab vendors, pharmacy systems, imaging)</li>
+          <li>Document HIPAA data flows and current consent mechanisms</li>
+        </ul>
+        <div class="badge-pill badge-purple" style="margin-top:8px;">Output: Source System Catalog</div>
+      </div>
+      <div style="background:#EEF2FF; border-radius:8px; padding:16px; border-top:4px solid var(--indigo);">
+        <h4 style="color:var(--indigo); font-size:0.95rem;">② Inspection</h4>
+        <div style="font-size:0.72rem; color:#888; margin-bottom:8px;">3–4 weeks</div>
+        <ul style="font-size:0.82rem;">
+          <li>Deep profiling of highest-priority tables (patient demographics, encounters, labs)</li>
+          <li>Data quality scoring: completeness, uniqueness, validity, consistency</li>
+          <li>Identify duplicate patient records across facilities (MPI analysis)</li>
+          <li>Gap analysis: source data vs. FHIR R4 target model</li>
+          <li>Code mapping inventory: local codes → SNOMED/LOINC/RxNorm</li>
+        </ul>
+        <div class="badge-pill badge-indigo" style="margin-top:8px;">Output: DQ Assessment Report</div>
+      </div>
+      <div style="background:#ECFDF5; border-radius:8px; padding:16px; border-top:4px solid var(--green);">
+        <h4 style="color:var(--green); font-size:0.95rem;">③ Insights Generation</h4>
+        <div style="font-size:0.72rem; color:#888; margin-bottom:8px;">1–2 weeks</div>
+        <ul style="font-size:0.82rem;">
+          <li>Prioritize migration waves by: data quality score, clinical criticality, facility size</li>
+          <li>Design future-state architecture (validated against clinical and IT stakeholders)</li>
+          <li>Define migration approach per facility: Foundation, Phased, or Big Bang</li>
+          <li>Detailed migration estimation (ADM estimator tool)</li>
+          <li>Implementation roadmap with go/no-go gates per wave</li>
+        </ul>
+        <div class="badge-pill badge-green" style="margin-top:8px;">Output: Migration Roadmap</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Migration Approach Selection -->
+  <div class="card card-indigo">
+    <div class="card-header">🗓️ Migration Approach — Phased Strategy for NewLife</div>
+    <p style="color:#475569; font-size:0.84rem; margin-bottom:14px;">With 300 hospitals and 47 distinct EHR implementations, NewLife requires a <strong>Phased migration</strong> approach — not Big Bang. Big Bang carries unacceptable patient safety risk at this scale.</p>
+    <table>
+      <tr>
+        <th>Approach</th>
+        <th class="th-indigo">Best For</th>
+        <th>Duration</th>
+        <th>Risk</th>
+        <th class="th-green">NewLife Decision</th>
+      </tr>
+      <tr>
+        <td><strong>Foundation/Setup</strong></td>
+        <td>Infrastructure only; no data yet</td>
+        <td>3–6 months</td>
+        <td><span class="badge-pill badge-green">Low</span></td>
+        <td><span class="badge-pill badge-green">✅ Phase 0</span> — Azure provisioning</td>
+      </tr>
+      <tr>
+        <td><strong>Big Bang</strong></td>
+        <td>Small facilities (&lt;3 systems)</td>
+        <td>1–3 months</td>
+        <td><span class="badge-pill badge-rose">High</span></td>
+        <td><span class="badge-pill badge-gold">Pilot only</span> — 3 smallest facilities</td>
+      </tr>
+      <tr>
+        <td><strong>Phased (Primary)</strong></td>
+        <td>Large, multi-LoB organizations</td>
+        <td>12–18 months</td>
+        <td><span class="badge-pill badge-gold">Medium</span></td>
+        <td><span class="badge-pill badge-green">✅ Main approach</span> — 44 facilities</td>
+      </tr>
+      <tr>
+        <td><strong>On Demand</strong></td>
+        <td>Non-critical, low-volume data</td>
+        <td>Ongoing</td>
+        <td><span class="badge-pill badge-green">Low</span></td>
+        <td><span class="badge-pill badge-teal">Historical archive</span> data migration</td>
+      </tr>
+    </table>
+    <div class="callout callout-gold" style="margin-top:14px;">
+      <strong>⚠️ Parallel Run — 12 Months Mandatory</strong>
+      Both legacy EHR and Azure platform run simultaneously for 12 months. Patient data writes to both systems. Clinical staff use the legacy system for all patient care decisions until medical sign-off on Azure accuracy. This is the only acceptable approach for healthcare — financial institutions use the same protocol.
+    </div>
+  </div>
+
+  <!-- 7 Migration Disciplines -->
+  <div class="card card-teal">
+    <div class="card-header">⚙️ 7 Disciplines of the Migration Cycle</div>
+    <div class="grid-2">
+      <div>
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Migration Approach (3I Assessment)</div>Define scope, phasing, and success criteria per facility. Go/no-go gates based on DQ score.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Data Analysis &amp; Profiling</div>Profile all source tables: null rates, cardinality, value distributions, referential integrity. Outputs the DQ score that drives migration wave sequencing.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Conversion Design</div>Map source → target schema (FHIR R4 resources). Code mappings: local codes → SNOMED/LOINC. Transformation rules documented as ADF pipeline specs.</div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Audit &amp; Reconciliation</div>Row count reconciliation at every layer (source → Bronze → Silver → Gold). Clinical record spot-checks by super-users. Automated business rule validation.</div></div>
+      </div>
+      <div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Migration Execution</div>ADF pipelines run the migration. Parallel run active. Clinical staff continue on legacy. No disruption to care delivery. Azure data accumulates in Bronze.</div></div>
+        <div class="step"><div class="step-num">6</div><div class="step-body"><div class="step-title">Migration Testing</div>Functional testing: validate FHIR resources are correct. Performance testing: query speed benchmarks. Regression: confirm no patient records lost or altered.</div></div>
+        <div class="step"><div class="step-num">7</div><div class="step-body"><div class="step-title">Productionise &amp; Decommission</div>Medical Director sign-off → CIO decommission approval → legacy system archived → Azure becomes system of record. Staff trained on new workflows.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Platform Tools -->
+  <div class="card card-cyan">
+    <div class="card-header">🛠️ Cloud Migration Toolchain — Azure Primary, GCP for Analytics</div>
+    <div class="grid-3">
+      <div>
+        <h4 style="color:var(--indigo); margin-bottom:10px;">🔵 Azure (Primary Platform)</h4>
+        <table style="font-size:0.79rem;">
+          <tr><th class="th-indigo">Tool</th><th class="th-indigo">Use in NewLife</th></tr>
+          <tr><td><code>Azure DMA</code></td><td>Assess on-prem SQL Server + Oracle databases; compatibility analysis before migration</td></tr>
+          <tr><td><code>Azure Migrate</code></td><td>Discover and assess all legacy data servers across 300 hospital sites</td></tr>
+          <tr><td><code>Azure Data Migration Services</code></td><td>Online migration of SQL Server, Oracle, MySQL databases with minimal downtime</td></tr>
+          <tr><td><code>SSMA</code></td><td>Convert Oracle/Access/MySQL schemas to Azure SQL format</td></tr>
+          <tr><td><code>Synapse Pathway</code></td><td>Automate migration of legacy SQL/Teradata/Netezza data warehouse code</td></tr>
+          <tr><td><code>Azure Backup</code></td><td>HIPAA-compliant backup with GRS (geographic redundancy) for all PHI</td></tr>
+          <tr><td><code>Azure Site Recovery</code></td><td>BCDR for critical clinical systems — RPO &lt;15 minutes</td></tr>
+        </table>
+      </div>
+      <div>
+        <h4 style="color:var(--green); margin-bottom:10px;">🟡 GCP (Analytics Workloads)</h4>
+        <table style="font-size:0.79rem;">
+          <tr><th class="th-green">Tool</th><th class="th-green">Use in NewLife</th></tr>
+          <tr><td><code>BigQuery</code></td><td>Population health analytics, cross-facility benchmarking at petabyte scale</td></tr>
+          <tr><td><code>BigQuery DTS</code></td><td>Schedule automated transfers from Azure to BigQuery for analytics workloads</td></tr>
+          <tr><td><code>Cloud Storage Transfer Service</code></td><td>Cloud-to-cloud transfer from Azure Blob to GCS for analytics data products</td></tr>
+          <tr><td><code>Transfer Appliance</code></td><td>Offline data capture for legacy tape libraries and archival systems (&gt;1 PB)</td></tr>
+          <tr><td><code>Firebase Realtime DB</code></td><td>Patient engagement mobile app backend (real-time sync)</td></tr>
+        </table>
+        <div class="callout callout-teal" style="margin-top:10px; font-size:0.79rem;">
+          <strong>GCP Decision Note</strong>
+          Azure is the clinical platform (HIPAA BAA, FHIR). GCP BigQuery is used selectively for population analytics workloads where its query performance and cost at scale outperforms Synapse. PHI remains in Azure; BigQuery receives de-identified, aggregated data only.
+        </div>
+      </div>
+      <div>
+        <h4 style="color:var(--rose); margin-bottom:10px;">🔴 AWS (Specific Use Cases)</h4>
+        <table style="font-size:0.79rem;">
+          <tr><th class="th-rose">Tool</th><th class="th-rose">Use in NewLife</th></tr>
+          <tr><td><code>AWS DMS</code></td><td>Migrate legacy MySQL/PostgreSQL operational databases for facilities already AWS-hosted</td></tr>
+          <tr><td><code>AWS SCT</code></td><td>Schema conversion for 3 facilities with Oracle-to-Postgres migration requirements</td></tr>
+          <tr><td><code>AWS Kinesis Firehose</code></td><td>Stream IoT medical device data from AWS-native IoT deployments</td></tr>
+          <tr><td><code>AWS Snowball</code></td><td>Offline bulk data transfer for facilities with &lt;100 Mbps internet connectivity</td></tr>
+        </table>
+        <div class="callout callout-gold" style="margin-top:10px; font-size:0.79rem;">
+          <strong>AWS Decision Note</strong>
+          AWS tools are used only where pre-existing AWS infrastructure makes them the path of least resistance. NewLife has 8 facilities already on AWS. Rather than forcing these to Azure immediately, AWS DMS migrates their data to an Azure landing zone during Phase 2.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Azure Best Practices -->
+  <div class="card card-green">
+    <div class="card-header">✅ Azure Migration Best Practices for Healthcare</div>
+    <div class="grid-2">
+      <div>
+        <h4>Business Continuity &amp; Disaster Recovery (BCDR)</h4>
+        <ul style="font-size:0.83rem;">
+          <li>Azure Backup with <code>GRS</code> (Geo-Redundant Storage) for all PHI — data replicated to paired region ≥300 miles away</li>
+          <li>Azure Site Recovery: RPO &lt;15 minutes, RTO &lt;4 hours for clinical systems</li>
+          <li>Zone-redundant storage (<code>ZRS</code>) for active production data within a region</li>
+          <li>Automated failover testing: quarterly DR drills</li>
+        </ul>
+        <h4 style="margin-top:14px;">GCP Best Practices Applied</h4>
+        <ul style="font-size:0.83rem;">
+          <li><strong>Define "close":</strong> GCP regions nearest to hospital clusters to minimize query latency</li>
+          <li><strong>Right transfer method:</strong> Cloud Storage Transfer Service for regular analytics sync; Transfer Appliance only for bulk/offline scenarios</li>
+          <li><strong>Cost optimization:</strong> GCP pricing calculator used to model ingress/egress costs before commitment</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Security Architecture</h4>
+        <ul style="font-size:0.83rem;">
+          <li>Zero-trust network: Azure Private Endpoints, no PHI over public internet</li>
+          <li>Data encrypted at rest (AES-256) and in transit (TLS 1.3)</li>
+          <li>Customer-managed keys (CMK) in Azure Key Vault for highest-sensitivity data</li>
+          <li>Microsoft Defender for Cloud: continuous compliance posture monitoring</li>
+          <li>Geo-replication with geo-fencing for EU patient data (GDPR Article 44)</li>
+        </ul>
+        <h4 style="margin-top:14px;">Migration Scenario Types</h4>
+        <ul style="font-size:0.83rem;">
+          <li><strong>Consolidation (many→1):</strong> 47 EHRs → 1 Azure FHIR platform — primary scenario</li>
+          <li><strong>Migration (1→1 heterogeneous):</strong> Oracle legacy DWH → Azure Synapse</li>
+          <li><strong>Upgrade (1→1 homogeneous):</strong> SQL Server 2012 → Azure SQL MI</li>
+          <li><strong>Integration (many→any):</strong> Claims + pharmacy + lab feeds → Gold layer</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TAB 7: BUSINESS CASE                                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="business" class="content">
+
+  <h2>Business Case — For the CFO and Board</h2>
+  <p class="section-intro">Every dollar of this investment has a traceable return. The business case was constructed using NewLife's actual operational data and validated against comparable Accenture client outcomes.</p>
+
+  <!-- Key Metrics -->
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="metric-tile"><div class="num">$127M</div><div class="label">5-Year NPV</div></div>
+    <div class="metric-tile mt-green"><div class="num">38%</div><div class="label">Internal Rate of Return</div></div>
+    <div class="metric-tile mt-indigo"><div class="num">$41M</div><div class="label">Total Investment (24 mo)</div></div>
+    <div class="metric-tile mt-teal"><div class="num">18 mo</div><div class="label">Payback Period</div></div>
+  </div>
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="metric-tile mt-gold"><div class="num">40%</div><div class="label">Infrastructure Cost Reduction</div></div>
+    <div class="metric-tile mt-rose"><div class="num">90%</div><div class="label">Incident Resolution Improvement</div></div>
+    <div class="metric-tile mt-cyan"><div class="num">6×</div><div class="label">Query Speed Improvement</div></div>
+    <div class="metric-tile"><div class="num">300+</div><div class="label">Hospitals on One Platform</div></div>
+  </div>
+
+  <!-- Value Streams -->
+  <div class="card card-green">
+    <div class="card-header">💰 Value Streams — Where the $127M NPV Comes From</div>
+    <table>
+      <tr>
+        <th>Value Stream</th>
+        <th class="th-green">Year 1</th>
+        <th class="th-green">Year 2</th>
+        <th class="th-green">Year 3</th>
+        <th class="th-indigo">5-Year Total</th>
+        <th>Confidence</th>
+      </tr>
+      <tr>
+        <td><strong>Infrastructure Cost Reduction</strong><br><span style="font-size:0.77rem; color:#888;">Legacy server consolidation, licensing, datacenters</span></td>
+        <td>$3.2M</td>
+        <td>$7.8M</td>
+        <td>$9.1M</td>
+        <td>$38M</td>
+        <td><span class="badge-pill badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td><strong>Clinical Efficiency (Documentation)</strong><br><span style="font-size:0.77rem; color:#888;">2 hrs/day saved per physician × 8,000 physicians</span></td>
+        <td>$4.1M</td>
+        <td>$9.6M</td>
+        <td>$11.2M</td>
+        <td>$47M</td>
+        <td><span class="badge-pill badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td><strong>Revenue Cycle Improvement</strong><br><span style="font-size:0.77rem; color:#888;">Coding accuracy, denial reduction, faster AR</span></td>
+        <td>$1.8M</td>
+        <td>$5.2M</td>
+        <td>$7.4M</td>
+        <td>$26M</td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+      </tr>
+      <tr>
+        <td><strong>Readmission Reduction (AI)</strong><br><span style="font-size:0.77rem; color:#888;">Predictive model reduces 30-day readmissions 18%</span></td>
+        <td>$0.4M</td>
+        <td>$2.1M</td>
+        <td>$4.3M</td>
+        <td>$14M</td>
+        <td><span class="badge-pill badge-gold">MEDIUM</span></td>
+      </tr>
+      <tr>
+        <td><strong>Regulatory Fine Avoidance</strong><br><span style="font-size:0.77rem; color:#888;">HIPAA, ONC data blocking, state regulations</span></td>
+        <td>$2.0M</td>
+        <td>$2.0M</td>
+        <td>$2.0M</td>
+        <td>$10M</td>
+        <td><span class="badge-pill badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td><strong>Value-Based Care Contract Enablement</strong><br><span style="font-size:0.77rem; color:#888;">Data required to participate in CMS APM models</span></td>
+        <td>$0</td>
+        <td>$3.5M</td>
+        <td>$6.8M</td>
+        <td>$18M</td>
+        <td><span class="badge-pill badge-indigo">EMERGING</span></td>
+      </tr>
+      <tr style="background:#ECFDF5;">
+        <td><strong>TOTAL BENEFITS</strong></td>
+        <td><strong>$11.5M</strong></td>
+        <td><strong>$30.2M</strong></td>
+        <td><strong>$40.8M</strong></td>
+        <td><strong>$153M</strong></td>
+        <td></td>
+      </tr>
+      <tr style="background:#FFF1F2;">
+        <td><strong>TOTAL INVESTMENT</strong></td>
+        <td>$18M</td>
+        <td>$14M</td>
+        <td>$9M</td>
+        <td>$41M</td>
+        <td></td>
+      </tr>
+      <tr style="background:#D1FAE5;">
+        <td><strong>NET VALUE (5-Year NPV @ 10% discount)</strong></td>
+        <td colspan="3"></td>
+        <td><strong style="color:var(--green); font-size:1.1rem;">$127M</strong></td>
+        <td><strong>IRR: 38%</strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Benchmark Comparisons -->
+  <div class="card card-purple">
+    <div class="card-header">📊 Comparable Accenture Client Outcomes (Benchmark)</div>
+    <div class="grid-3">
+      <div style="background:#FAF5FF; border-radius:8px; padding:16px; border-top:4px solid var(--purple);">
+        <h4 style="color:var(--purple);">🏢 Global Health Network</h4>
+        <div style="font-size:0.75rem; color:#888; margin-bottom:8px;">Migrated to Google Cloud — comparable org scale</div>
+        <ul style="font-size:0.82rem;">
+          <li><strong>40% cost reduction</strong> on data infrastructure</li>
+          <li><strong>90% reduction</strong> in data incident resolution time</li>
+          <li><strong>6× query speed</strong> on analytics workloads</li>
+          <li>Data access democratized to 10,000+ employees</li>
+        </ul>
+        <div style="margin-top:8px;"><span class="badge-pill badge-purple">Reference Architecture</span></div>
+      </div>
+      <div style="background:#EEF2FF; border-radius:8px; padding:16px; border-top:4px solid var(--indigo);">
+        <h4 style="color:var(--indigo);">🏪 Global Franchise Network</h4>
+        <div style="font-size:0.75rem; color:#888; margin-bottom:8px;">Azure Data Mesh + Databricks — 300+ hospitals equivalent</div>
+        <ul style="font-size:0.82rem;">
+          <li><strong>4× analytics domains</strong> decentralized to business units</li>
+          <li><strong>300% faster</strong> KPI refresh cycle</li>
+          <li>Consistent data governance across all domains</li>
+          <li>Same platform serves 50+ countries</li>
+        </ul>
+        <div style="margin-top:8px;"><span class="badge-pill badge-indigo">Data Mesh Pattern</span></div>
+      </div>
+      <div style="background:#ECFDF5; border-radius:8px; padding:16px; border-top:4px solid var(--green);">
+        <h4 style="color:var(--green);">🏦 Global Wealth Management Firm</h4>
+        <div style="font-size:0.75rem; color:#888; margin-bottom:8px;">Data products pattern — analogous to Patient 360</div>
+        <ul style="font-size:0.82rem;">
+          <li><strong>4 data products</strong> from 3 domains delivered in Year 1</li>
+          <li><strong>Single-screen portfolio view</strong> (→ Patient 360 analogue)</li>
+          <li>Reusable data product framework scales to 50+ use cases</li>
+          <li>Eliminated 47 point-to-point integrations</li>
+        </ul>
+        <div style="margin-top:8px;"><span class="badge-pill badge-green">Data Products Pattern</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Investment Breakdown -->
+  <div class="card card-indigo">
+    <div class="card-header">📋 Investment Breakdown — What We're Asking For</div>
+    <div class="grid-2">
+      <div>
+        <table>
+          <tr>
+            <th>Investment Category</th>
+            <th class="th-indigo">Year 1</th>
+            <th class="th-indigo">Year 2</th>
+          </tr>
+          <tr>
+            <td>Architecture &amp; Delivery Team</td>
+            <td>$7.2M</td>
+            <td>$5.8M</td>
+          </tr>
+          <tr>
+            <td>Azure Cloud Infrastructure</td>
+            <td>$4.8M</td>
+            <td>$3.9M</td>
+          </tr>
+          <tr>
+            <td>License Fees (Azure, Databricks, Purview)</td>
+            <td>$2.4M</td>
+            <td>$2.1M</td>
+          </tr>
+          <tr>
+            <td>Migration Tooling &amp; 3I Assessment</td>
+            <td>$1.8M</td>
+            <td>$0.8M</td>
+          </tr>
+          <tr>
+            <td>Change Management &amp; Training</td>
+            <td>$1.2M</td>
+            <td>$0.9M</td>
+          </tr>
+          <tr>
+            <td>Contingency Reserve (15%)</td>
+            <td>$0.6M</td>
+            <td>$0.5M</td>
+          </tr>
+          <tr style="background:#E0E7FF;">
+            <td><strong>Total Investment</strong></td>
+            <td><strong>$18M</strong></td>
+            <td><strong>$14M</strong></td>
+          </tr>
+        </table>
+      </div>
+      <div>
+        <div class="callout callout-green">
+          <strong>📈 Why This Investment Is a No-Brainer</strong>
+          At a 38% IRR on $41M invested, this returns more than any operational capital project NewLife Hospital will evaluate in 2026. The alternative — incremental point solutions — has been tried and failed. The $4M failed data warehouse is proof. The question is not whether to transform. It is whether to lead the transformation or be forced into it by regulators and competitors.
+        </div>
+        <div class="callout callout-purple">
+          <strong>⚡ The Accenture Scale Advantage</strong>
+          40+ cloud modernization engagements globally · 2,200+ Master Data Architects certified · 185+ ecosystem partners · 2,000+ patents. NewLife is not a science experiment — it is a proven formula applied by the world's largest technology transformation firm to a healthcare network that is ready to lead.
+        </div>
+        <div class="callout callout-indigo">
+          <strong>💡 The Right Next Step</strong>
+          Approve Phase 0: $3.2M for the 3I Assessment and Azure foundation provisioning. This de-risks the full investment by validating all assumptions before committing Phase 1 capital. We can begin within 3 weeks of contract execution.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+</script>
+
+</body>
+</html>

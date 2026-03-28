@@ -1,8 +1,42 @@
 {
   "generated_at": "2026-03-18T00:00:00.000Z",
-  "total_skills": 4,
-  "total_commands": 20,
+  "total_skills": 6,
+  "total_commands": 30,
   "skills": [
+    {
+      "name": "skill-orchestrator",
+      "version": "1.0.0",
+      "description": "Meta-skill consultant layer — orchestrates all Day 1-5 skills through a structured consulting workflow: client discovery → maturity assessment → engagement orchestration → stakeholder translation → effort estimation. Entry point for all new engagements. Supports healthcare, financial services, and manufacturing industries.",
+      "author": "wjlgatech",
+      "day": 0,
+      "entry_point": true,
+      "tags": ["orchestrator", "intake", "discovery", "maturity-assessment", "stakeholder-translation", "effort-estimation", "consulting", "cross-skill", "industry-adapter", "healthcare", "financial-services", "manufacturing", "engagement-planning", "sow", "board-deck"],
+      "commands": ["discover-client", "assess-maturity", "orchestrate-engagement", "translate-for-stakeholder", "estimate-effort"],
+      "references": [
+        "references/client-intake-guide.md",
+        "references/maturity-model-extended.md",
+        "references/stakeholder-translation.md",
+        "references/effort-benchmarks.md",
+        "references/engagement-patterns.md"
+      ],
+      "knowledge_base": [
+        "knowledge-base/healthcare-standards.md",
+        "knowledge-base/regulatory-compliance.md",
+        "knowledge-base/financial-services-patterns.md",
+        "knowledge-base/manufacturing-patterns.md"
+      ],
+      "templates": [
+        "templates/statement-of-work.md",
+        "templates/board-deck-outline.md",
+        "templates/project-charter.md",
+        "templates/data-architecture-brief.md",
+        "templates/engagement-brief.md"
+      ],
+      "test_scenarios": "test-scenarios/plug-and-play-test-scenarios.md",
+      "status": "active",
+      "path": "skills/skill-orchestrator",
+      "skill_md": "skills/skill-orchestrator/SKILL.md"
+    },
     {
       "name": "day1-modeling",
       "version": "1.0.0",
@@ -88,6 +122,32 @@
       "status": "active",
       "path": "skills/day4-analytics",
       "skill_md": "skills/day4-analytics/SKILL.md"
+    },
+    {
+      "name": "day5-strategy",
+      "version": "1.0.0",
+      "description": "Expert data strategy and GenAI integration architect — designs RAG pipelines, data product frameworks, modernization roadmaps, and operating models for enterprise healthcare data platforms",
+      "author": "wjlgatech",
+      "day": 5,
+      "tags": ["data-strategy", "genai", "rag", "vector-store", "data-products", "modernization", "operating-model", "cdo", "adr", "llm-safety", "hipaa", "healthcare", "pharma", "synthetic-data", "agentic-ai"],
+      "commands": ["design-genai-architecture", "data-strategy-alignment", "build-data-product", "modernization-roadmap", "operating-model-design"],
+      "references": [
+        "references/genai-rag-patterns.md",
+        "references/data-strategy-framework.md",
+        "references/data-product-patterns.md",
+        "references/modernization-patterns.md",
+        "references/operating-model-framework.md"
+      ],
+      "knowledge_base": [
+        "knowledge-base/healthcare-standards.md",
+        "knowledge-base/regulatory-compliance.md",
+        "knowledge-base/analytics-patterns.md",
+        "knowledge-base/cloud-platform-patterns.md",
+        "knowledge-base/genai-data-patterns.md"
+      ],
+      "status": "active",
+      "path": "skills/day5-strategy",
+      "skill_md": "skills/day5-strategy/SKILL.md"
     }
   ]
 }

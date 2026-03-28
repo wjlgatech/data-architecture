@@ -78,17 +78,18 @@ In Claude Cowork / desktop environments, this resolves to the skill's full path.
 
 ## Curriculum Structure
 
-The 5 skill modules map to the 5-day Data Architect School curriculum:
+The 6 skill modules map to the 5-day Data Architect School curriculum plus a meta-orchestrator:
 
-| Day | Module | Focus |
-|-----|--------|-------|
-| 1 | `day1-modeling` | Foundations: 3NF, Star, Data Vault, AUDM |
-| 2 | `day2-data-management` | Quality, MDM, Governance, Catalog |
-| 3 | `day3-cloud` | Platforms: Snowflake, Databricks, Azure Synapse |
-| 4 | `day4-ai-analytics` | ML, Feature Stores, RAG, AI Governance |
-| 5 | `day5-modernization` | Migration, Legacy, Lakehouse, Modernization |
+| Day | Module Folder | Commands | Focus |
+|-----|--------------|----------|-------|
+| 0 | `skill-orchestrator` | 5 | Client intake, maturity assessment, engagement orchestration, stakeholder translation, effort estimation |
+| 1 | `day1-modeling` | 5 | Foundations: 3NF, Star, Data Vault, AUDM — supply chain case study |
+| 2 | `day2-data-management` | 5 | MDM, Data Quality, Governance, Lifecycle, Security — HIPAA/GDPR |
+| 3 | `day3-cloud-data` | 5 | Azure Medallion Lakehouse, FHIR R4 API, multi-region hub-and-spoke |
+| 4 | `day4-analytics` | 5 | Big data, clinical NLP, MLOps, real-time sepsis alerting, responsible AI |
+| 5 | `day5-strategy` | 5 | GenAI/RAG, data products, modernization roadmap, operating model, business case |
 
-Each module builds on the previous. Day 1 foundations inform every other day.
+Each module builds on the previous. Day 1 foundations inform every other day. The skill-orchestrator (Day 0) is the entry point for all new engagements — it routes to the correct day skill based on client context.
 
 ---
 
